@@ -2853,7 +2853,7 @@ function Ia({
     }
 
     function qt(u) {
-        T ? u < $ ? Mt(G) : nt ? Mt("Could not start face tracking. Please try again.") : _ ? d.shape ? Mt(Ft ? "Hand tracking unavailable. Decorate with mouse or touch." : "") : Mt("Show your face to the camera.") : Mt("얼굴 인식을 준비하는 중…") : Mt(V ? "카메라를 여는 중…" : G)
+        T ? u < $ ? Mt(G) : nt ? Mt("Could not start face tracking. Please try again.") : _ ? d.shape ? Mt(Ft ? "Hand tracking unavailable. Decorate with mouse or touch." : "") : Mt("Show your face to the camera.") : Mt("Show your face to the camera…") : Mt(V ? "Show your face to the camera…" : G)
     }
 
     function st(u) {
@@ -3060,13 +3060,13 @@ function Ia({
                 }, {
                     signal: s
                 }), F.addEventListener("ended", () => {
-                    F === M && (wt(T), T = null, F = null, n.srcObject = null, Dt(), ht(!0), o.clearRect(0, 0, d.width, d.height), S.hidden = !0, c.textContent = "Restart Camera", c.classList.remove("hidden"), h ?.classList.add("hidden"), G = "카메라 연결이 끊겼어요.", qt(performance.now()))
+                    F === M && (wt(T), T = null, F = null, n.srcObject = null, Dt(), ht(!0), o.clearRect(0, 0, d.width, d.height), S.hidden = !0, c.textContent = "Restart Camera", c.classList.remove("hidden"), h ?.classList.add("hidden"), G = "Show your face to the camera.", qt(performance.now()))
                 }, {
                     signal: s
                 }), c.classList.add("hidden"), h && (h.textContent = L === "user" ? "Camera: Front" : "Camera: Back", h.classList.remove("hidden")), gn(), bn(), Mn(), Ae()
             } catch (M) {
                 if (s.aborted) return;
-                n.srcObject === E && (n.srcObject = T, T && n.play().catch(() => {})), T ? (G = "Cannot switch camera.", $ = performance.now() + 2500) : (G = "카메라 권한을 확인한 뒤 다시 시작해 주세요.", c.textContent = "Restart Camera", c.classList.remove("hidden")), console.warn("[Snowman] camera unavailable", M)
+                n.srcObject === E && (n.srcObject = T, T && n.play().catch(() => {})), T ? (G = "Cannot switch camera.", $ = performance.now() + 2500) : (G = "Show your face to the camera.", c.textContent = "Restart Camera", c.classList.remove("hidden")), console.warn("[Snowman] camera unavailable", M)
             } finally {
                 E && n.srcObject === E && s.aborted && (n.srcObject = null), wt(E), E = null, V = !1, s.aborted || (c.disabled = !1, h && (h.disabled = !1), qt(performance.now()), It())
             }

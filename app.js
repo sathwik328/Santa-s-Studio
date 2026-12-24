@@ -4,7 +4,7 @@ const EXPERIENCES = [
     index: "01",
     title: "Face Painting",
     oneliner: "Live AR face-tracking studio with makeup looks, blend modes, and symmetry brushes.",
-    icon: "🎨",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="26" fill="#fff" stroke="#7c3aed" stroke-width="2.5"/><path d="M22 27c2-3 5-3 7 0M35 27c2-3 5-3 7 0" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round"/><path d="M23 39c3 4 15 4 18 0" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="34" r="3" fill="#f472b6" opacity=".6"/><circle cx="44" cy="34" r="3" fill="#f472b6" opacity=".6"/></svg>`,
     gradient: "linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 100%)",
     url: "./apps/face-filter-mirror/index.html"
   },
@@ -13,7 +13,7 @@ const EXPERIENCES = [
     index: "02",
     title: "Foggy Glass",
     oneliner: "Breathe to steam up the mirror, pinch to draw with your fingertip, and swipe with a fist.",
-    icon: "🌫️",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="10" width="40" height="44" rx="12" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><path d="M22 26c4-4 10-4 14 0s8 4 10 0" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><path d="M20 38c5-4 11-4 16 0s6 4 9 0" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/></svg>`,
     gradient: "linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%)",
     url: "./apps/fog-mirror/index.html"
   },
@@ -22,7 +22,7 @@ const EXPERIENCES = [
     index: "03",
     title: "Mistletoe Booth",
     oneliner: "Festive 8-pose photobooth synced to music that prints two classic photo strips.",
-    icon: "📸",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><rect x="16" y="8" width="32" height="48" rx="6" fill="#fff" stroke="#be123c" stroke-width="2.5"/><rect x="21" y="14" width="22" height="14" rx="2" fill="#ffe4e6"/><rect x="21" y="32" width="22" height="14" rx="2" fill="#fecdd3"/><circle cx="32" cy="51" r="2" fill="#be123c"/></svg>`,
     gradient: "linear-gradient(135deg, #ffe4e6 0%, #fce7f3 100%)",
     url: "./apps/mistletoe-photobooth/index.html"
   },
@@ -31,7 +31,7 @@ const EXPERIENCES = [
     index: "04",
     title: "Split Hearts",
     oneliner: "Two-person split-screen booth where two halves complete one matching pose.",
-    icon: "🫶",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><path d="M32 52S12 39 12 24a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 15-20 28-20 28z" fill="#fff" stroke="#4f46e5" stroke-width="2.5"/><line x1="32" y1="14" x2="32" y2="52" stroke="#4f46e5" stroke-width="2" stroke-dasharray="3 3"/></svg>`,
     gradient: "linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%)",
     url: "./apps/other-half/index.html"
   },
@@ -40,7 +40,7 @@ const EXPERIENCES = [
     index: "05",
     title: "Lipstick Mirror",
     oneliner: "Vanity mirror with vintage camera looks, hand-drawn lipstick, and a 2-shot strip.",
-    icon: "💄",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><rect x="24" y="30" width="16" height="24" rx="3" fill="#fff" stroke="#db2777" stroke-width="2.5"/><path d="M27 30V16l10-6v20" fill="#f472b6" stroke="#db2777" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
     gradient: "linear-gradient(135deg, #fce7f3 0%, #fae8ff 100%)",
     url: "./apps/girls-mirror/index.html"
   },
@@ -49,7 +49,7 @@ const EXPERIENCES = [
     index: "06",
     title: "Paint Splash",
     oneliner: "Twist the color dial with one hand and fling vibrant paint across your screen.",
-    icon: "🖌️",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" fill="#fff" stroke="#059669" stroke-width="2.5"/><circle cx="24" cy="26" r="4" fill="#f59e0b"/><circle cx="38" cy="24" r="4" fill="#ef4444"/><circle cx="40" cy="38" r="4" fill="#3b82f6"/><circle cx="25" cy="40" r="4" fill="#10b981"/></svg>`,
     gradient: "linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%)",
     url: "./apps/paint-fight/index.html"
   },
@@ -58,7 +58,7 @@ const EXPERIENCES = [
     index: "07",
     title: "Snowman AR",
     oneliner: "Build and decorate an interactive winter snowman right inside your camera feed.",
-    icon: "☃️",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="42" r="14" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><circle cx="32" cy="22" r="10" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><path d="M32 22l7 2-7 2z" fill="#f97316"/><circle cx="29" cy="19" r="1.5" fill="#1e293b"/><circle cx="35" cy="19" r="1.5" fill="#1e293b"/></svg>`,
     gradient: "linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%)",
     url: "./apps/snowman-reality/index.html?content=Snowman"
   }
@@ -108,13 +108,13 @@ function renderCards() {
       <div class="card-preview" style="background: ${item.gradient}">
         <span class="card-index">${item.index}</span>
         <span class="card-status">Ready</span>
-        <div class="card-preview-icon" aria-hidden="true">${item.icon}</div>
+        <div class="card-preview-art" aria-hidden="true">${item.svg}</div>
       </div>
       <div class="card-body">
         <h2 class="card-title">${item.title}</h2>
         <p class="card-oneliner">${item.oneliner}</p>
         <div class="card-footer">
-          <a class="btn-primary" href="${item.url}">Launch Experience</a>
+          <a class="btn-primary" href="${item.url}">Step Inside &rarr;</a>
         </div>
       </div>
     `;

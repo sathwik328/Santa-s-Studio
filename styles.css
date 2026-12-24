@@ -145,45 +145,60 @@ body {
 }
 
 .cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   margin-bottom: 48px;
 }
 
 .card {
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 22px;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: grid;
+  grid-template-columns: minmax(200px, 32%) 1fr;
+  min-height: 185px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .card:hover {
   transform: translateY(-4px);
   border-color: #d6d3d1;
-  box-shadow: 0 14px 28px rgba(28, 25, 23, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 .card-preview {
-  height: 165px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 20px;
 }
 
-.card-preview-icon {
-  font-size: 2.75rem;
-  transition: transform 0.25s ease;
+.card-preview svg {
+  width: 84px;
+  height: 84px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 8px 16px rgba(28, 25, 23, 0.1));
 }
 
-.card:hover .card-preview-icon {
-  transform: scale(1.08);
+.card:hover .card-preview svg {
+  transform: scale(1.1) rotate(-3deg);
+}
+
+@media (max-width: 680px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .card-preview {
+    min-height: 140px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 .card-index {
@@ -405,10 +420,34 @@ body {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 22px;
-  max-width: 450px;
+  max-width: 460px;
   width: 100%;
   padding: 30px;
   box-shadow: 0 24px 48px rgba(28, 25, 23, 0.16);
+}
+
+.gate-3d-banner {
+  perspective: 800px;
+  margin-bottom: 12px;
+}
+
+.gate-3d-text {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  font-style: italic;
+  color: var(--festive);
+  transform-style: preserve-3d;
+  animation: float3d 3.6s ease-in-out infinite;
+}
+
+@keyframes float3d {
+  0%, 100% {
+    transform: rotateX(10deg) rotateY(-8deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(-6deg) rotateY(8deg) translateY(-5px);
+  }
 }
 
 .gate-pill {
