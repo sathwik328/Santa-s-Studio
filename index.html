@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All in One — Interactive Christmas Studio</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <title>All in One — Santa's Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Name & Photo Permission Gate -->
   <div class="gate-backdrop" id="loginGate" hidden>
     <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-      <div class="gate-pill">Christmas Edition</div>
+      <div class="gate-pill">Santa's Studio · Christmas Edition</div>
       <h2 id="gateTitle">Who's stepping in front of the mirror?</h2>
       <p class="gate-sub">Drop your name so we can sign your Christmas card — or skip straight in, no pressure (we won't tell Santa).</p>
       <form id="gateForm" class="gate-form">
@@ -32,6 +35,7 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <span class="brand-name">All in One</span>
+        <span class="brand-tag">Santa's Studio</span>
       </div>
       <div class="header-controls">
         <span class="photo-counter" id="photoCounter">0 photos collected</span>
@@ -102,7 +106,7 @@
     </div>
   </div>
 
-  <script src="shared/collector.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="shared/collector.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

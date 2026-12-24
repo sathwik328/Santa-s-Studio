@@ -472,10 +472,10 @@ function sn(e, t = !1, n = !1) {
             const N = E(_);
             d.disabled = !N && !t;
             const b = !N && t,
-                x = b ? "파일 저장" : "사진첩에 저장 · 공유";
+                x = b ? "Save File" : "Save / Share";
             n ? (d.classList.add("bungeeUiIcon"), d.setAttribute("aria-label", x), d.innerHTML = ut(b ? "download" : "share")) : d.textContent = x, l.textContent = N || t ? "이 버튼을 한 번 터치해 주세요" : "공유를 지원하는 Safari 또는 Chrome에서 열어 주세요", n && (l.textContent = b ? "파일로 저장할 수 있어요." : "사진첩에 저장하거나 공유할 수 있어요.");
             const g = document.createElement("button");
-            g.type = "button", g.className = "mmlgCaptureShareClose", g.setAttribute("aria-label", "저장 안내 닫기"), n ? (g.classList.add("bungeeUiIcon"), g.innerHTML = ut("close")) : g.textContent = "×", g.addEventListener("click", () => {
+            g.type = "button", g.className = "mmlgCaptureShareClose", g.setAttribute("aria-label", "Close"), n ? (g.classList.add("bungeeUiIcon"), g.innerHTML = ut("close")) : g.textContent = "×", g.addEventListener("click", () => {
                 i++, v()
             }), d.addEventListener("click", async Ne => {
                 if (!Ne.isTrusted || !o || !d || r) return;
@@ -497,7 +497,7 @@ function sn(e, t = !1, n = !1) {
                         v();
                         return
                     }
-                    ee.disabled = !1, l && (l.textContent = "공유 창을 열지 못했어요. 다시 터치해 주세요")
+                    ee.disabled = !1, l && (l.textContent = "Could not open share sheet. Please tap again.")
                 }
             }), a.append(d, l, g), document.body.appendChild(a), p()
         };
@@ -548,8 +548,8 @@ function ln(e = !1) {
         }
     }
 }
-const dn = "음원과 함께 녹화하려면 촬영 버튼을 길게 누르세요!",
-    un = "촬영 버튼을 길게 누르면 화면 녹화를 할 수 있습니다",
+const dn = "Hold the capture button to record with audio!",
+    un = "Hold the capture button to record video",
     $e = new Map,
     It = e => `urs-replay-capture-hints-v1:${e}`;
 
@@ -699,9 +699,9 @@ const wt = 650,
     Rn = new Set(["Amber7", "Amber8", "4Cut", "LookBack", "Luffy", "Robin", "Virtual Invitation Demo", "VirtualInvitationDemo_Big"]),
     ke = new Set(["SnowBall", "ChristmasTree", "ODLY Tree", "Glass", "pimple", "Hand of God", "AR Fitting Demo", "Airplane", "FuckAndLove3", "FuckAndLove4", "KOKParticle", "HyukOhCube", "Snorkeling", "Soda", "CheeseStick", "Shampoo"]),
     In = new Set(["FuckAndLove3"]),
-    Nn = "촬영 버튼을 길게 눌러 사운드를 포함해 녹화해 보세요.",
-    vt = "이 브라우저에서는 영상 녹화가 지원되지 않습니다.",
-    Ue = "카메라가 준비된 뒤 다시 녹화해 주세요.",
+    Nn = "Hold the capture button to record with sound.",
+    vt = "Video recording is not supported in this browser.",
+    Ue = "Please wait for the camera to be ready before recording.",
     xn = "urs-content-capture-recordingchange",
     We = "urs-content-capture-camera-visible",
     Dn = "urs-content-capture-photo",
@@ -1191,11 +1191,11 @@ function Cr(e, t = {}) {
             c = s ?.canvas ?? n, h = s ?.video ?? r
         },
         w = document.createElement("button");
-    w.type = "button", w.className = "contentCaptureBtn", w.setAttribute("aria-label", l ? "사진 촬영, 길게 눌러 녹화" : "Capture");
+    w.type = "button", w.className = "contentCaptureBtn", w.setAttribute("aria-label", l ? "Take photo, or hold to record" : "Capture");
     const N = document.createElement("span");
     N.className = "contentCaptureBtnInner", w.appendChild(N), e === "MMLG" && w.insertAdjacentHTML("beforeend", '<svg class="mmlgCaptureIcon" aria-hidden="true" viewBox="0 0 32 26"><path d="M3 7h6l2-4h10l2 4h6v16H3Z"/><circle cx="16" cy="14" r="5"/></svg>'), document.body.appendChild(w);
     const b = l ? document.createElement("span") : null;
-    b && (b.className = "bungeeCaptureGesture", b.setAttribute("aria-hidden", "true"), b.textContent = "길게 눌러 녹화", w.after(b));
+    b && (b.className = "bungeeCaptureGesture", b.setAttribute("aria-hidden", "true"), b.textContent = "Hold to record", w.after(b));
     let x;
     const g = () => {
             window.clearTimeout(x), x = void 0, b ?.classList.remove("bungeeCaptureGesture--visible")
@@ -1433,7 +1433,7 @@ function Cr(e, t = {}) {
             ie = window.requestAnimationFrame(u)
         },
         tt = s => {
-            w.classList.toggle("contentCaptureBtn--recording", s), l && w.setAttribute("aria-label", s ? "녹화 중지" : "사진 촬영, 길게 눌러 녹화")
+            w.classList.toggle("contentCaptureBtn--recording", s), l && w.setAttribute("aria-label", s ? "Stop recording" : "Take photo, or hold to record")
         },
         z = document.createElement("div");
     z.className = "contentCaptureNotice hidden", l && z.setAttribute("role", "status"), document.body.appendChild(z);
