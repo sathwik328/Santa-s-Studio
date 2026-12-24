@@ -1,0 +1,168 @@
+﻿<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Lipstick Mirror</title>
+    <meta name="description" content="Draw on a virtual bathroom mirror with your finger, in lipstick.">
+
+    <!-- What a pasted link unfurls into. Written out by hand because nothing here
+     can generate them: the file conventions that do this for you — Next.js's
+     opengraph-image and its like — are build steps, and this is a folder of
+     files served as it sits. Scrapers read the tags out of the HTML and go
+     nowhere else, so a picture in the repo is invisible to them until it's
+     named here, and named absolutely: a relative URL resolves against
+     whatever is doing the scraping, not against the page. -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://girlsmirror.vercel.app/">
+    <meta property="og:title" content="Lipstick Mirror">
+    <meta property="og:description" content="Draw on a virtual bathroom mirror with your finger, in lipstick.">
+    <meta property="og:image" content="https://girlsmirror.vercel.app/social-preview.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="A mirror in a red-tiled washroom with xoxo and a heart written on it in lipstick.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <a href="../../index.html" style="position:fixed;top:14px;left:18px;z-index:50;color:#fff;text-decoration:none;font:600 13px system-ui,sans-serif;background:rgba(0,0,0,0.45);padding:5px 11px;border-radius:999px;">&larr; All in One</a>
+
+    <div class="room" aria-hidden="true"></div>
+
+    <div class="booth">
+
+        <div class="mirror">
+            <div class="frame">
+                <div class="glass">
+                    <video id="video" playsinline muted></video>
+                    <canvas id="stage"></canvas>
+                    <div class="countdown" id="countdown"></div>
+                    <div class="shotcount" id="shotcount"></div>
+                    <div class="flash" id="flash"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <!-- How the mirror looks, directly under the glass, because the glass is
+         where the answer shows. One choice, so they are joined into a single
+         control rather than left as four loose pills; exactly one is lit at any
+         time, and each lights up in roughly the colour it turns the glass. -->
+            <div class="looks" id="looks" aria-label="how the mirror looks">
+                <button class="look" id="look-normal" title="the camera as it is" aria-pressed="true">normal</button>
+                <button class="look" id="look-red" title="the room's red lamp" aria-pressed="false">red light</button>
+                <button class="look" id="look-nokia" title="the mirror as an old cameraphone — the light blows your face out" aria-pressed="false">nokia</button>
+                <button class="look" id="look-vhs" title="the mirror as a worn tape" aria-pressed="false">vhs</button>
+                <button class="look" id="look-bw" title="the colour out and the contrast up" aria-pressed="false">b&amp;w</button>
+            </div>
+
+            <!-- Then the shutter, with what you do to the drawing on one side of it and
+         help on the other. Three groups, one job each, rather than six controls
+         in a row with nothing saying which belong together. -->
+            <div class="actions">
+                <div class="side">
+                    <button class="tool" id="btn-undo" title="undo last stroke">undo</button>
+                    <button class="tool" id="btn-clear" title="wipe the mirror">clear</button>
+                </div>
+                <!-- No label inside it: a shutter is a shape people already know, and any
+           word in there stops it reading as one. -->
+                <button class="shutter" id="btn-shoot" title="two photos, then the strip" aria-label="Take photos"></button>
+                <div class="side">
+                    <!-- Nearest the shutter, because it is about the mirror rather than
+             about the app; help stays outermost. Hidden until the tracking
+             actually loads — with no hands to hold off, it is a control for
+             nothing. -->
+                    <button class="tool" id="btn-hands" hidden title="stop the mirror reading your hands, so you can fix your hair without drawing">disable hand tracking</button>
+                    <button class="tool" id="btn-how" aria-haspopup="dialog">how to</button>
+                </div>
+            </div>
+            <div class="tracking" id="tracking" data-state="off" hidden>
+                <span class="dot"></span><span id="tracking-label"></span>
+            </div>
+            <p class="status" id="status">starting camera…</p>
+        </div>
+
+    </div>
+
+    <div class="result" id="result" hidden>
+        <!-- The dispenser. The strip is clipped by .dispenser and slides down out of
+       the slot, so it is revealed top first, the way a print actually feeds. -->
+        <div class="dispenser" id="dispenser">
+            <div class="slot" aria-hidden="true"></div>
+            <img id="result-img" alt="your lipstick mirror photo strip">
+        </div>
+        <div class="result-actions">
+            <!-- Left of save, because it changes what saving would give you. The print
+         comes out plain; this is the decision made while looking at it. -->
+            <button class="tool" id="btn-kisses" aria-pressed="false" title="lip prints over the frames, keeping clear of what you wrote">kisses</button>
+            <a class="tool primary" id="btn-save" download="lipstick-mirror.png">save photo</a>
+            <button class="tool" id="btn-retake">back to the mirror</button>
+        </div>
+    </div>
+
+    <div class="sheet" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="how-title">
+        <div class="sheet-panel">
+            <h2 id="how-title">How to</h2>
+            <!-- Each pair is wrapped so it can't be split down the middle by the column
+         break. Two columns because the panel had a third of the window spare
+         sideways and was running off the bottom; the last item runs full width
+         under them, being a run of keys rather than a paragraph like the rest. -->
+            <dl class="how-list">
+                <div class="how-item">
+                    <dt>Draw</dt>
+                    <dd>Pinch right thumb + index finger. Move to draw. Release to stop. Mouse works too.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Erase</dt>
+                    <dd>Pinch with your left hand to smudge. Use <strong>undo</strong> or <strong>clear</strong> to fully remove marks.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Choose a hand</dt>
+                    <dd>The first hand detected gets the lipstick. Raise both hands to make the right hand draw.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Change colour</dt>
+                    <dd>Hover over a shade until the ring fills. Or click it.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Fix your hair</dt>
+                    <dd>Turn off <strong>hand tracking</strong> so the mirror ignores your hands. Turn it back on to draw.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Marks already there?</dt>
+                    <dd>Someone used the mirror before you. Press <strong>clear</strong>.</dd>
+                </div>
+
+                <div class="how-item">
+                    <dt>Take photos</dt>
+                    <dd>Make an L shape with both hands and hold. Or press the shutter. It takes 2 photos.</dd>
+                </div>
+
+                <!-- Full width and last, being a run of keys rather than a sentence like
+           the rest — set in two columns it would wrap into a ragged block that
+           reads as prose. The mouse is not here: it belongs with drawing, and
+           lives in the first item. -->
+                <div class="how-item full">
+                    <dt>Keyboard controls</dt>
+                    <dd>Space / Enter — photo · 1–6 — colour · [ ] / ↑ ↓ — switch colours · N / L / K / V / B — filters · H — hand tracking · P — palette · ⌘/Ctrl + Z — undo · Esc — close</dd>
+                </div>
+            </dl>
+            <div class="sheet-actions">
+                <button class="tool" id="btn-how-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  <script src="../../shared/collector.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All in One — Interactive Christmas Studio</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <!-- Name & Photo Permission Gate -->
+  <div class="gate-backdrop" id="loginGate" hidden>
+    <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <div class="gate-pill">Christmas Edition</div>
+      <h2 id="gateTitle">Who's stepping in front of the mirror?</h2>
+      <p class="gate-sub">Drop your name so we can sign your Christmas card — or skip straight in, no pressure (we won't tell Santa).</p>
+      <form id="gateForm" class="gate-form">
+        <input id="visitorNameInput" type="text" maxlength="40" placeholder="Your name (optional)..." autocomplete="name" />
+        <label class="gate-perm">
+          <input id="collectPermInput" type="checkbox" checked />
+          <span>Save the photos I take across experiences so I can unwrap &amp; download them at the end</span>
+        </label>
+        <div class="gate-actions">
+          <button type="submit" class="btn-primary">Enter Studio</button>
+          <button type="button" class="btn-ghost" id="gateSkipBtn">Skip &amp; Start</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">All in One</span>
+      </div>
+      <div class="header-controls">
+        <span class="photo-counter" id="photoCounter">0 photos collected</span>
+        <button class="btn-ghost btn-sm" id="changeNameBtn" type="button">Change Name</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-badge">Merry Christmas</div>
+      <h1 id="heroGreeting">Merry Christmas!</h1>
+      <p id="heroSub">Enjoy Christmas with 7 interactive camera, mirror &amp; canvas experiences. Capture your favorite moments along the way and unwrap them all in your keepsake letter below.</p>
+    </section>
+
+    <section class="cards-grid" id="cardsGrid" aria-label="Studio Experiences">
+      <!-- Cards rendered by app.js -->
+    </section>
+
+    <section class="cloud-section" id="cloudSection">
+      <div class="cloud-head">
+        <div>
+          <h2>Your Collected Moments</h2>
+          <p id="cloudStatus">Photos you save inside any experience appear here.</p>
+        </div>
+        <div class="cloud-actions">
+          <label class="perm-toggle">
+            <input type="checkbox" id="cloudPermToggle" />
+            <span>Collect photos</span>
+          </label>
+          <button class="btn-ghost btn-sm" id="clearPhotosBtn" type="button">Clear</button>
+          <button class="btn-primary btn-sm" id="downloadAllBtn" type="button">Download All</button>
+        </div>
+      </div>
+      <div class="cloud-grid" id="cloudGrid"></div>
+    </section>
+
+    <footer class="finale-footer" id="finaleSection">
+      <p class="finale-prompt">Ready to wrap up your visit?</p>
+      <button class="btn-primary btn-lg" id="openLetterBtn" type="button">Before Leaving — Open Your Letter</button>
+    </footer>
+  </main>
+
+  <!-- Animated Envelope & Letter Modal -->
+  <div class="envelope-backdrop" id="envelopeModal" hidden>
+    <div class="envelope-scene">
+      <button class="envelope-close" id="closeEnvelopeBtn" aria-label="Close letter">&times;</button>
+      <div class="envelope" id="envelopeBox">
+        <div class="envelope-flap"></div>
+        <div class="envelope-pocket"></div>
+        <article class="letter-paper" id="letterPaper">
+          <div class="letter-header">
+            <span class="letter-season">Merry Christmas &amp; Happy New Year</span>
+            <h2 id="letterTo">Dear Friend,</h2>
+          </div>
+          <p class="letter-body">
+            Wishing you a warm, bright Merry Christmas and a joyful Happy New Year!
+            Thank you for spending a moment playing with these 7 interactive mirrors and canvases.
+            Here are the moments you captured along the way:
+          </p>
+          <div class="letter-photos" id="letterPhotos"></div>
+          <div class="letter-actions">
+            <button class="btn-primary" id="letterDownloadBtn" type="button">Download All Photos</button>
+            <button class="btn-ghost" id="letterCloseBtn" type="button">Back to Studio</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared/collector.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>

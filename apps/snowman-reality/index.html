@@ -1,0 +1,227 @@
+﻿<!doctype html>
+<html lang="en">
+
+<head>
+    <script>
+        if (!new URLSearchParams(location.search).has('content')) {
+            const u = new URL(location.href);
+            u.searchParams.set('content', 'Snowman');
+            history.replaceState(null, '', u.toString());
+        }
+    </script>
+    <script>
+        (function() {
+            var h = location.hostname.toLowerCase(),
+                q = new URLSearchParams(location.search).get('content');
+            if (h === 'mmlg-hyunha.com' || h === 'www.mmlg-hyunha.com' || (q && q.trim().toUpperCase() === 'MMLG')) {
+                document.documentElement.setAttribute('data-mmlg-boot', '');
+                var p = document.createElement('link');
+                p.rel = 'preload';
+                p.as = 'image';
+                p.href = "https://dvofpmrcu6b8a.cloudfront.net/MMLG/_cdn/fb4056c699853d02bd8fe5f9a4bbe2fff1f9dfee15c16098b176f3ce012d2983/intro-title.webp";
+                p.setAttribute('fetchpriority', 'high');
+                document.head.appendChild(p);
+            }
+        })();
+    </script>
+    <style>
+        html[data-mmlg-boot],
+        html[data-mmlg-boot] body {
+            background: #dfbeba !important
+        }
+
+        html[data-mmlg-boot] body>:not(#mmlgStartupLoading):not(script) {
+            visibility: hidden !important
+        }
+
+        html:not([data-mmlg-boot]) #mmlgStartupLoading {
+            display: none !important
+        }
+    </style>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./icons/apple-touch-icon.png?v=20260219-3" />
+    <link rel="shortcut icon" href="./icons/apple-touch-icon.png?v=20260219-3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20260219-3" />
+    <link rel="preload" href="./fonts/FourCutIntroKR.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/FourCutIntroEN.ttf" as="font" type="font/ttf" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Snowman AR — All in One</title>
+    <style>#contentBack { display: none !important; }</style>
+    <meta name="description" content="Unknown Reality Studio creates interactive visual artworks that connect digital effects with real-world moments, adding two new works every week." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="unknown reality archive" />
+    <meta property="og:title" content="unknown reality archive" />
+    <meta property="og:description" content="Unknown Reality Studio creates interactive visual artworks that connect digital effects with real-world moments, adding two new works every week." />
+    <meta property="og:image" content="https://unknownrealityarchive.com/icons/apple-touch-icon.png?v=20260219-3" />
+    <meta property="og:url" content="https://unknownrealityarchive.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="unknown reality archive" />
+    <meta name="twitter:description" content="Unknown Reality Studio creates interactive visual artworks that connect digital effects with real-world moments, adding two new works every week." />
+    <meta name="twitter:image" content="https://unknownrealityarchive.com/icons/apple-touch-icon.png?v=20260219-3" />
+    <script type="module" crossorigin src="./assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+    <script type="module" crossorigin src="./assets/contentRuntime-CMpPgjHT.js"></script>
+    <script type="module" crossorigin src="./assets/contentCaptureControl-CcB77YPq.js"></script>
+    <script type="module" crossorigin src="./assets/mediaPipeStaticCache-CfX01RP6.js"></script>
+    <script type="module" crossorigin src="./assets/homerCamera-fMX1Lz7m.js"></script>
+    <script type="module" crossorigin src="./assets/main-Cc2kEdsU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/contentCaptureControl-ib5m_SWd.css">
+    <script id="bungee-launcher-route">
+        document.addEventListener('click', event => {
+            if (event.defaultPrevented || event.button !== 0 ||
+                !event.target.closest ?.('button[data-content-id="BUNGEE"]')) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            location.assign('/?content=BUNGEE');
+        }, true);
+    </script>
+</head>
+<!--
+    MineCraft AR uses the XR Engine by Niantic Spatial, Inc.
+    Copyright © 2026 Niantic Spatial, Inc. All rights reserved.
+    XR Engine License Agreement and warranty disclaimer: https://github.com/8thwall/engine/blob/main/LICENSE
+  -->
+
+<body class="launcherSurface">
+    <a href="../../index.html" style="position:fixed;bottom:18px;left:18px;z-index:2147483647;color:#fff;text-decoration:none;font:600 13px system-ui,sans-serif;background:rgba(0,0,0,0.55);padding:6px 12px;border-radius:999px;">&larr; All in One</a>
+    <section id="mmlgStartupLoading" role="status" aria-live="polite" aria-label="옷장 불러오는 중">
+        <style>
+            #mmlgStartupLoading {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483000;
+                display: grid;
+                place-items: center;
+                box-sizing: border-box;
+                padding: 24px;
+                background: repeating-linear-gradient(90deg, #cfaaa8 0 8px, #e3c4bf 8px 10px, #ae8584 10px 11px, #f0d8cf 11px 15px, #dfbeba 15px 35px);
+                color: #71364f;
+                font-family: Verdana, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+                text-align: center;
+                touch-action: none
+            }
+
+            #mmlgStartupLoading::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(ellipse at 50% 35%, #fff7ee88, transparent 75%);
+                pointer-events: none
+            }
+
+            #mmlgStartupLoading .mmlgLoadingCard {
+                position: relative;
+                width: min(100%, 390px);
+                box-sizing: border-box;
+                padding: 38px 24px 30px;
+                background: #fff8f5f7;
+                border: 3px solid #fff2f4;
+                border-radius: 32px;
+                box-shadow: inset 0 0 0 2px #e6b8c9, 0 12px 45px #70425038
+            }
+
+            #mmlgStartupLoading .mmlgLoadingBrand {
+                margin: 0 0 26px;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .12em;
+                color: #a34b72
+            }
+
+            #mmlgStartupLoading .mmlgLoadingTitle {
+                padding: 9px 0 15px
+            }
+
+            #mmlgStartupLoading .mmlgLoadingTitle img {
+                display: block;
+                width: 100%;
+                height: auto;
+                object-fit: contain
+            }
+
+            #mmlgStartupLoading .mmlgLoadingRail {
+                position: relative;
+                overflow: hidden;
+                margin: 24px auto 22px;
+                height: 12px;
+                width: 75%;
+                border: 2px solid #fff;
+                border-radius: 20px;
+                background: #ecd5dd;
+                box-shadow: 0 0 0 1px #d5a4bd, inset 0 2px 4px #ab728c33
+            }
+
+            #mmlgStartupLoading .mmlgLoadingRail::after {
+                content: '';
+                position: absolute;
+                inset: 1px auto 1px 0;
+                width: 42%;
+                border-radius: 12px;
+                background: linear-gradient(#f5c7e1, #cc659c 52%, #a14276);
+                animation: mmlgLoadingGlide 1.5s ease-in-out infinite alternate;
+                will-change: transform
+            }
+
+            #mmlgStartupLoading .mmlgLoadingMessage {
+                margin: 0;
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1.7;
+                word-break: keep-all
+            }
+
+            #mmlgStartupLoading .mmlgLoadingRetry {
+                margin: 16px 0 0;
+                padding: 10px 22px;
+                border: 2px solid #fff;
+                border-radius: 24px;
+                box-shadow: 0 0 0 1px #c98caf;
+                background: linear-gradient(#eebcda, #bd5f93);
+                color: #fff;
+                font-family: inherit;
+                font-size: 13px;
+                font-weight: 700;
+                line-height: 1.3;
+                cursor: pointer
+            }
+
+            #mmlgStartupLoading [hidden] {
+                display: none !important
+            }
+
+            @keyframes mmlgLoadingGlide {
+                to {
+                    transform: translateX(135%)
+                }
+            }
+
+            @media(prefers-reduced-motion:reduce) {
+                #mmlgStartupLoading .mmlgLoadingRail::after {
+                    animation: none;
+                    left: 29%
+                }
+            }
+        </style>
+        <div class="mmlgLoadingCard">
+            <p class="mmlgLoadingBrand">Mmlg W × 이현하</p>
+            <div class="mmlgLoadingTitle" aria-hidden="true"><img src="https://dvofpmrcu6b8a.cloudfront.net/MMLG/_cdn/fb4056c699853d02bd8fe5f9a4bbe2fff1f9dfee15c16098b176f3ce012d2983/intro-title.webp" width="984" height="314" alt="이현하의 옷장" fetchpriority="high" draggable="false" /></div>
+            <div class="mmlgLoadingRail" aria-hidden="true"></div>
+            <p class="mmlgLoadingMessage">옷장을 준비하고 있어요<span aria-hidden="true">…</span></p>
+            <button type="button" class="mmlgLoadingRetry" hidden>다시 불러오기</button>
+        </div>
+    </section>
+
+    <video id="cam" autoplay playsinline muted></video>
+    <canvas id="c"></canvas>
+    <button id="start">Start</button>
+    <button id="togglePalm" class="hidden">Axis: OFF</button>
+    <button id="switchCamera" class="hidden">Camera: Front</button>
+    <div id="hud" class="hud hidden"></div>
+    <div id="offsetCtl" class="offsetCtl hidden">
+        <label for="offsetInput">N Offset</label>
+        <input id="offsetInput" type="number" step="0.001" min="-0.400" max="0.200" value="-0.200" />
+    </div>
+  <script src="../../shared/collector.js"></script>
+</body>
+
+</html>
