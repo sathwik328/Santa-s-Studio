@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div class="wrap" id="page">
@@ -15,6 +15,7 @@
       <span class="brand">Santa's Studio</span>
       <div class="row">
         <span class="counter" id="photoCounter"></span>
+        <button class="btn alt btn-sm" id="reviewOpenBtn" type="button">Leave a review</button>
         <button class="btn alt" id="changeNameBtn" type="button">Change name</button>
       </div>
     </header>
@@ -47,7 +48,7 @@
           </label>
           <button class="btn alt" id="clearPhotosBtn" type="button">Clear</button>
           <button class="btn" id="downloadAllBtn" type="button">Download all</button>
-          <button class="btn alt" id="wishBtn" type="button" hidden>Send a wish</button>
+          <button class="btn alt" id="wishBtn" type="button">Send to Santa's Studio</button>
         </div>
       </div>
       <div class="prints" id="cloudGrid"></div>
@@ -60,15 +61,15 @@
   <div id="loginGate" hidden>
     <form class="panel" id="gateForm" novalidate>
       <h2>Who's at the door?</h2>
-      <div class="row" id="gateTabs" hidden>
+      <div class="row" id="gateTabs">
         <button class="btn" id="tabV" type="button">Visitor</button>
-        <button class="btn alt" id="tabA" type="button" hidden>Admin</button>
+        <a class="btn alt" id="tabA" href="./admin.html">Admin</a>
       </div>
       <div id="visitor" class="gate-fields">
         <input id="visitorNameInput" type="text" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name" required />
         <label class="check">
           <input type="checkbox" id="collectPermInput" checked />
-          <span>Keep my photos for a surprise at the end. They stay on this device.</span>
+          <span>We record your name and which rooms you open. Photos are sent only if you choose to send them.</span>
         </label>
         <div class="row">
           <button class="btn" id="enterBtn" type="submit">Come inside</button>
@@ -87,7 +88,6 @@
   <!-- Continuous Envelope & Page-Turning Letter Dialog -->
   <dialog id="envelopeModal" aria-label="Santa's keepsake letter">
     <div id="envelopeScene" class="env-scene">
-      <!-- Envelope Shell (slides down & fades only after letter clears it) -->
       <div id="envelopeBox" class="env-box">
         <div class="eback"></div>
         <div class="pocket"></div>
@@ -95,7 +95,6 @@
         <button class="seal" id="seal" type="button" aria-label="Break the seal to open your letter">SS</button>
       </div>
 
-      <!-- Continuous Letter Sheet (rises from inside envelope & expands into full book) -->
       <article id="letterPaper" class="letter-sheet" aria-live="polite">
         <div class="letter-page-stage" id="letterPageStage"></div>
 
@@ -109,12 +108,56 @@
 
     <div class="row letter-actions">
       <button class="btn alt btn-sm" id="skipEnvelopeBtn" type="button">Skip animation</button>
-      <button class="btn" id="letterDownloadBtn" type="button" hidden>Download all photos</button>
-      <button class="btn alt" id="letterCloseBtn" type="button">Back to studio</button>
+      <button class="btn alt btn-sm" id="downloadLetterBtn" type="button" hidden>Download letter</button>
+      <button class="btn alt btn-sm" id="shareLetterBtn" type="button" hidden>Share</button>
+      <button class="btn btn-sm" id="letterDownloadBtn" type="button" hidden>Download photos</button>
+      <button class="btn btn-sm" id="sendToStudioBtn" type="button" hidden>Send to Santa's Studio</button>
+      <button class="btn alt btn-sm" id="letterCloseBtn" type="button">Back to studio</button>
     </div>
   </dialog>
 
-  <script src="shared/collector.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <!-- Send Wish & Chosen Photos Dialog -->
+  <dialog id="wishModal" class="studio-dialog" aria-labelledby="wishTitle">
+    <h2 id="wishTitle">Send to Santa's Studio</h2>
+    <p class="dialog-sub">Write a wish and remove any photo you don't want to include in this send (max 12).</p>
+    <textarea id="wishMessageInput" rows="3" maxlength="500" placeholder="Your Christmas message (up to 500 characters)…" aria-label="Your Christmas message"></textarea>
+    <div id="wishPhotoGrid" class="wish-pick"></div>
+    <label class="check">
+      <input type="checkbox" id="wishConsentInput" />
+      <span>I agree to share my name, message and chosen photos with Santa's Studio. Under 18? A parent has agreed.</span>
+    </label>
+    <p id="wishStatus" class="dialog-status" role="status"></p>
+    <div class="row">
+      <button class="btn" id="wishSendBtn" type="button">Send</button>
+      <button class="btn alt" id="wishReviewBtn" type="button" hidden>Leave a review</button>
+      <button class="btn alt" id="wishCloseBtn" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Review Dialog -->
+  <dialog id="reviewModal" class="studio-dialog" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle">Leave a review</h2>
+    <p class="dialog-sub">Tell us how your visit to Santa's Studio felt.</p>
+    <div class="star-row" id="starRating" role="radiogroup" aria-label="Rating out of 5 stars">
+      <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
+      <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
+      <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
+      <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
+      <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
+    </div>
+    <label class="field-label">
+      <span>Favourite room</span>
+      <select id="favRoomSelect"></select>
+    </label>
+    <textarea id="reviewCommentInput" rows="3" maxlength="500" placeholder="Optional feedback…" aria-label="Optional feedback"></textarea>
+    <p id="reviewStatus" class="dialog-status" role="status"></p>
+    <div class="row">
+      <button class="btn" id="reviewSubmitBtn" type="button">Submit review</button>
+      <button class="btn alt" id="reviewCloseBtn" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <script src="shared/collector.js?v=16"></script>
+  <script type="module" src="app.js?v=16"></script>
 </body>
 </html>

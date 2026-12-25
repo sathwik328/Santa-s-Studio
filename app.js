@@ -1,3 +1,10 @@
+import {
+  recordVisitor,
+  recordRoomVisit,
+  submitWish,
+  submitReview
+} from "./shared/supabase-client.js?v=16";
+
 const EXPERIENCES = [
   {
     id: "face-painting",
@@ -93,6 +100,8 @@ const cloudGrid = document.getElementById("cloudGrid");
 const cloudStatus = document.getElementById("cloudStatus");
 const clearPhotosBtn = document.getElementById("clearPhotosBtn");
 const downloadAllBtn = document.getElementById("downloadAllBtn");
+const wishBtn = document.getElementById("wishBtn");
+const reviewOpenBtn = document.getElementById("reviewOpenBtn");
 
 const curtain = document.getElementById("curtain");
 const gold = document.getElementById("gold");
@@ -107,8 +116,30 @@ const prevPageBtn = document.getElementById("prevPageBtn");
 const nextPageBtn = document.getElementById("nextPageBtn");
 const pageDots = document.getElementById("pageDots");
 const skipEnvelopeBtn = document.getElementById("skipEnvelopeBtn");
+const downloadLetterBtn = document.getElementById("downloadLetterBtn");
+const shareLetterBtn = document.getElementById("shareLetterBtn");
 const letterDownloadBtn = document.getElementById("letterDownloadBtn");
+const sendToStudioBtn = document.getElementById("sendToStudioBtn");
 const letterCloseBtn = document.getElementById("letterCloseBtn");
+
+// Wish modal
+const wishModal = document.getElementById("wishModal");
+const wishMessageInput = document.getElementById("wishMessageInput");
+const wishPhotoGrid = document.getElementById("wishPhotoGrid");
+const wishConsentInput = document.getElementById("wishConsentInput");
+const wishStatus = document.getElementById("wishStatus");
+const wishSendBtn = document.getElementById("wishSendBtn");
+const wishReviewBtn = document.getElementById("wishReviewBtn");
+const wishCloseBtn = document.getElementById("wishCloseBtn");
+
+// Review modal
+const reviewModal = document.getElementById("reviewModal");
+const starRating = document.getElementById("starRating");
+const favRoomSelect = document.getElementById("favRoomSelect");
+const reviewCommentInput = document.getElementById("reviewCommentInput");
+const reviewStatus = document.getElementById("reviewStatus");
+const reviewSubmitBtn = document.getElementById("reviewSubmitBtn");
+const reviewCloseBtn = document.getElementById("reviewCloseBtn");
 
 let armed = false;
 let clearTimer = 0;
@@ -116,6 +147,8 @@ let seqTimers = [];
 let pages = [];
 let currentPage = 0;
 let touchStartX = 0;
+let selectedWishPhotos = [];
+let chosenStars = 5;
 
 function getVisitorName() {
   return (localStorage.getItem(collector.NAME_KEY) || "").trim();
@@ -136,6 +169,14 @@ function renderCards() {
         <a class="btn" href="${item.url}">Step inside</a>
       </div>
     `;
+    card.querySelector("a").addEventListener("click", async (e) => {
+      e.preventDefault();
+      await Promise.race([
+        recordRoomVisit(item.title),
+        new Promise((res) => setTimeout(res, 350))
+      ]);
+      location.href = item.url;
+    });
     grid.appendChild(card);
   });
 }
@@ -200,6 +241,7 @@ gateForm.addEventListener("submit", (e) => {
   gateErr.textContent = "";
   localStorage.setItem(collector.NAME_KEY, name);
   localStorage.setItem(collector.COLLECT_KEY, collectPermInput.checked ? "true" : "false");
+  recordVisitor(name);
   renderGreeting();
   renderCloud();
   playCurtainAndEnter(name);
@@ -248,12 +290,8 @@ letterDownloadBtn.addEventListener("click", downloadAll);
 function buildPages() {
   const name = getVisitorName() || "Friend";
   const photos = collector.getPhotos();
-  const list = [];
+  const list = [{ type: "santa", name }];
 
-  // Page 1: Santa's Letter
-  list.push({ type: "santa", name });
-
-  // Photo pages (or kind invite if empty)
   if (photos.length) {
     photos.forEach((p, idx) => {
       list.push({
@@ -267,7 +305,6 @@ function buildPages() {
     list.push({ type: "empty" });
   }
 
-  // Last Page: Your Turn
   list.push({ type: "your-turn" });
   return list;
 }
@@ -276,7 +313,6 @@ function renderLetterPage(index) {
   currentPage = Math.max(0, Math.min(index, pages.length - 1));
   const p = pages[currentPage];
   letterPageStage.innerHTML = "";
-  // Retrigger page-turn animation
   letterPageStage.style.animation = "none";
   void letterPageStage.offsetWidth;
   letterPageStage.style.animation = "";
@@ -386,6 +422,9 @@ function showExpandedLetter() {
   clearSeqTimers();
   envelopeScene.classList.add("opening", "rising", "expanded");
   skipEnvelopeBtn.hidden = true;
+  downloadLetterBtn.hidden = false;
+  shareLetterBtn.hidden = false;
+  sendToStudioBtn.hidden = false;
   letterDownloadBtn.hidden = !collector.getPhotos().length;
 }
 
@@ -395,6 +434,9 @@ openLetterBtn.addEventListener("click", () => {
   renderLetterPage(0);
   envelopeScene.classList.remove("opening", "rising", "expanded");
   skipEnvelopeBtn.hidden = false;
+  downloadLetterBtn.hidden = true;
+  shareLetterBtn.hidden = true;
+  sendToStudioBtn.hidden = true;
   letterDownloadBtn.hidden = true;
   envelopeModal.showModal();
 });
@@ -423,13 +465,259 @@ letterPaper.addEventListener("touchstart", (e) => {
 letterPaper.addEventListener("touchend", (e) => {
   if (!envelopeScene.classList.contains("expanded")) return;
   const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-  if (Math.abs(dx) > 45) {
-    renderLetterPage(currentPage + (dx < 0 ? 1 : -1));
-  }
+  if (Math.abs(dx) > 45) renderLetterPage(currentPage + (dx < 0 ? 1 : -1));
 }, { passive: true });
 
 envelopeModal.addEventListener("close", clearSeqTimers);
 letterCloseBtn.addEventListener("click", () => envelopeModal.close());
+
+/* ---------- Download Letter (PNG per page) & Share ---------- */
+function wrapText(ctx, text, x, y, maxW, lineH) {
+  let cy = y;
+  text.split("\n").forEach((para) => {
+    const words = para.split(" ");
+    let line = "";
+    words.forEach((w) => {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > maxW) {
+        ctx.fillText(line, x, cy);
+        cy += lineH;
+        line = w;
+      } else {
+        line = test;
+      }
+    });
+    if (line) {
+      ctx.fillText(line, x, cy);
+      cy += lineH;
+    }
+  });
+  return cy;
+}
+
+async function renderLetterPageToDataUrl(p) {
+  const c = document.createElement("canvas");
+  c.width = 900;
+  c.height = 1120;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fffdf6";
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "#eadfce";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(28, 28, c.width - 56, c.height - 56);
+
+  if (p.type === "santa") {
+    ctx.fillStyle = "#991b1b";
+    ctx.font = "600 46px Georgia, serif";
+    ctx.fillText(`Dear ${p.name},`, 72, 130);
+    ctx.fillStyle = "#1c1917";
+    ctx.font = "28px Georgia, serif";
+    const text =
+      "Somewhere tonight a kettle is humming, a window is fogging, and someone is very glad you exist.\n" +
+      "May your home stay warm and your people stay close. May you have good health, slow mornings, and laughter that arrives without asking.\n" +
+      "May the work you are doing quietly begin to bloom.\n" +
+      "When the year gets loud, come back to this: you were here, you played, you smiled. That counts.\n" +
+      "Merry Christmas and a gentle New Year.\n" +
+      "With love, Santa";
+    wrapText(ctx, text, 72, 210, c.width - 144, 46);
+  } else if (p.type === "photo") {
+    const img = await new Promise((res) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.src = p.photo.dataUrl;
+    });
+    ctx.fillStyle = "#14532d";
+    ctx.font = "700 22px sans-serif";
+    ctx.fillText(p.photo.app.toUpperCase(), 72, 100);
+    ctx.fillStyle = "#1c1917";
+    ctx.font = "italic 30px Georgia, serif";
+    wrapText(ctx, p.line, 72, 155, c.width - 144, 42);
+    const scale = Math.min((c.width - 144) / img.width, 720 / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (c.width - dw) / 2, 280, dw, dh);
+  } else if (p.type === "your-turn") {
+    ctx.fillStyle = "#991b1b";
+    ctx.font = "600 42px Georgia, serif";
+    ctx.fillText("Your turn", 72, 130);
+    ctx.fillStyle = "#1c1917";
+    ctx.font = "30px Georgia, serif";
+    const note = localStorage.getItem(NOTE_KEY) || "Merry Christmas from Santa's Studio!";
+    wrapText(ctx, note, 72, 210, c.width - 144, 46);
+  } else {
+    ctx.fillStyle = "#57534e";
+    ctx.font = "30px Georgia, serif";
+    wrapText(ctx, "Visit any of the eight rooms to collect your Christmas memories.", 72, 220, c.width - 144, 46);
+  }
+  return c.toDataURL("image/png");
+}
+
+downloadLetterBtn.addEventListener("click", async () => {
+  for (let i = 0; i < pages.length; i++) {
+    const url = await renderLetterPageToDataUrl(pages[i]);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `santas-letter-page-${i + 1}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+});
+
+shareLetterBtn.addEventListener("click", async () => {
+  const photos = collector.getPhotos();
+  const files = [];
+  for (let i = 0; i < Math.min(photos.length, 4); i++) {
+    const res = await fetch(photos[i].dataUrl);
+    const blob = await res.blob();
+    files.push(new File([blob], `santas-studio-${i + 1}.png`, { type: blob.type || "image/png" }));
+  }
+  if (navigator.share && (!files.length || navigator.canShare?.({ files }))) {
+    try {
+      await navigator.share({
+        title: "Santa's Studio",
+        text: `Merry Christmas from ${getVisitorName() || "Santa's Studio"}!`,
+        files: files.length ? files : undefined
+      });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  downloadAll();
+});
+
+/* ---------- Part 4: Send to Santa's Studio ---------- */
+function renderWishPhotos() {
+  wishPhotoGrid.innerHTML = "";
+  if (!selectedWishPhotos.length) {
+    wishPhotoGrid.innerHTML = `<p class="dialog-sub" style="grid-column:1/-1;">No photos attached to this send.</p>`;
+    return;
+  }
+  selectedWishPhotos.forEach((p, idx) => {
+    const item = document.createElement("div");
+    item.className = "wish-thumb";
+    const img = document.createElement("img");
+    img.src = p.dataUrl;
+    img.alt = p.app;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "wish-remove";
+    btn.setAttribute("aria-label", "Remove photo from this send");
+    btn.textContent = "×";
+    btn.addEventListener("click", () => {
+      selectedWishPhotos.splice(idx, 1);
+      renderWishPhotos();
+    });
+    item.append(img, btn);
+    wishPhotoGrid.appendChild(item);
+  });
+}
+
+function openWishModal() {
+  selectedWishPhotos = collector.getPhotos().slice(0, 12);
+  wishMessageInput.value = localStorage.getItem(NOTE_KEY) || "";
+  wishConsentInput.checked = false;
+  wishStatus.textContent = "";
+  wishStatus.classList.remove("err");
+  wishSendBtn.disabled = false;
+  wishSendBtn.textContent = "Send";
+  wishReviewBtn.hidden = true;
+  renderWishPhotos();
+  wishModal.showModal();
+}
+
+wishBtn.addEventListener("click", openWishModal);
+sendToStudioBtn.addEventListener("click", () => {
+  envelopeModal.close();
+  openWishModal();
+});
+wishCloseBtn.addEventListener("click", () => wishModal.close());
+
+wishSendBtn.addEventListener("click", async () => {
+  const msg = wishMessageInput.value.trim();
+  if (!msg) {
+    wishStatus.textContent = "Please write a short message first.";
+    wishStatus.classList.add("err");
+    return;
+  }
+  if (!wishConsentInput.checked) {
+    wishStatus.textContent = "Please tick the consent box first.";
+    wishStatus.classList.add("err");
+    return;
+  }
+  wishStatus.classList.remove("err");
+  wishSendBtn.disabled = true;
+  wishStatus.textContent = "Sending your wish…";
+
+  try {
+    await submitWish({
+      message: msg,
+      photos: selectedWishPhotos,
+      onProgress: (txt) => { wishStatus.textContent = txt; }
+    });
+    wishStatus.textContent = "Sent to Santa's Studio! Thank you for sharing.";
+    wishReviewBtn.hidden = false;
+  } catch (err) {
+    wishStatus.textContent = `${err.message || "Could not send."} You can retry.`;
+    wishStatus.classList.add("err");
+    wishSendBtn.disabled = false;
+    wishSendBtn.textContent = "Retry";
+  }
+});
+
+/* ---------- Part 5: Review Modal ---------- */
+function paintStars(n) {
+  chosenStars = n;
+  starRating.querySelectorAll(".star-btn").forEach((b) => {
+    b.classList.toggle("on", Number(b.dataset.star) <= n);
+  });
+}
+
+EXPERIENCES.forEach((item) => {
+  const opt = document.createElement("option");
+  opt.value = item.title;
+  opt.textContent = item.title;
+  favRoomSelect.appendChild(opt);
+});
+
+starRating.querySelectorAll(".star-btn").forEach((b) => {
+  b.addEventListener("click", () => paintStars(Number(b.dataset.star)));
+});
+paintStars(5);
+
+function openReviewModal() {
+  reviewStatus.textContent = "";
+  reviewStatus.classList.remove("err");
+  reviewCommentInput.value = "";
+  reviewSubmitBtn.disabled = false;
+  reviewModal.showModal();
+}
+
+reviewOpenBtn.addEventListener("click", openReviewModal);
+wishReviewBtn.addEventListener("click", () => {
+  wishModal.close();
+  openReviewModal();
+});
+reviewCloseBtn.addEventListener("click", () => reviewModal.close());
+
+reviewSubmitBtn.addEventListener("click", async () => {
+  reviewSubmitBtn.disabled = true;
+  reviewStatus.classList.remove("err");
+  reviewStatus.textContent = "Saving review…";
+  try {
+    await submitReview({
+      stars: chosenStars,
+      favouriteRoom: favRoomSelect.value,
+      comment: reviewCommentInput.value.trim()
+    });
+    reviewStatus.textContent = "Thank you! Your review was saved.";
+  } catch (err) {
+    reviewStatus.textContent = err.message || "Could not save review.";
+    reviewStatus.classList.add("err");
+    reviewSubmitBtn.disabled = false;
+  }
+});
 
 // Boot
 renderCards();
