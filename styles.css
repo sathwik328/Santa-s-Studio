@@ -883,8 +883,8 @@ body.in-room {
 
 .room-back-btn {
   position: fixed;
-  top: 14px;
-  left: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -893,6 +893,7 @@ body.in-room {
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(28, 25, 23, 0.78);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: #fcfaf7;
   font: 700 13px/1 "Nunito Sans", sans-serif;
@@ -909,10 +910,11 @@ body.in-room {
 /* Curated Spotify/Apple-Music Style Mini-Player */
 .music-player {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 55;
   background: rgba(255, 253, 248, 0.94);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -927,8 +929,8 @@ body.in-room {
 }
 
 body.in-room .music-player {
-  top: 14px;
-  right: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
   bottom: auto;
   transform-origin: top right;
 }
@@ -1257,14 +1259,17 @@ body.in-room .music-player {
   color: var(--berry);
 }
 
-@media (max-width: 600px) {
+/* Prevent overlap between #openLetterBtn and #musicPlayer on tablets (e.g. 768px iPad portrait) */
+@media (max-width: 900px) {
   .wrap {
     padding-bottom: 165px;
   }
   .music-player {
-    left: 12px;
-    right: 12px;
-    bottom: 70px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    width: min(420px, calc(100vw - 24px));
     border-radius: 20px;
     transform-origin: bottom center;
   }
@@ -1272,17 +1277,44 @@ body.in-room .music-player {
     justify-content: space-between;
     padding: 7px 10px;
   }
-  .mp-mini-text {
-    max-width: 132px;
-  }
   .music-player.expanded {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    width: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(420px, calc(100vw - 24px));
     max-height: 76dvh;
     padding: 14px;
     z-index: 60;
+  }
+  body.in-room .music-player {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+    transform: none;
+    width: auto;
+    border-radius: 999px;
+    transform-origin: top right;
+  }
+  body.in-room .music-player.expanded {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    top: calc(56px + env(safe-area-inset-top));
+    bottom: auto;
+    transform: none;
+    width: min(340px, calc(100vw - 24px));
+    border-radius: 22px;
+    max-height: 76dvh;
+  }
+}
+
+@media (max-width: 600px) {
+  input, textarea, select {
+    font-size: 16px;
+  }
+  .mp-mini-text {
+    max-width: 132px;
   }
   .mp-cover-wrap {
     grid-template-columns: 64px 1fr;
@@ -1301,16 +1333,10 @@ body.in-room .music-player {
   }
   .mp-queue {
     max-height: 124px;
+    overscroll-behavior: contain;
   }
   body.in-room .music-player {
-    left: auto;
-    right: 12px;
-    top: 12px;
-    bottom: auto;
-    width: auto;
     max-width: calc(100vw - 156px);
-    border-radius: 999px;
-    transform-origin: top right;
   }
   body.in-room .mp-mini {
     padding: 4px 6px 4px 4px;
@@ -1326,10 +1352,7 @@ body.in-room .music-player {
   body.in-room .music-player.expanded {
     left: 12px;
     right: 12px;
-    top: 58px;
-    bottom: auto;
+    width: auto;
     max-width: none;
-    border-radius: 22px;
-    max-height: 76dvh;
   }
 }
