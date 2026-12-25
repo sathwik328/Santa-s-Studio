@@ -2,7 +2,7 @@ import {
   createAdminClient,
   ADMIN_UID,
   BUCKET_NAME
-} from "./shared/supabase-client.js?v=16";
+} from "./shared/supabase-client.js?v=18";
 
 const supabase = createAdminClient();
 

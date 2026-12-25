@@ -102,6 +102,8 @@ const clearPhotosBtn = document.getElementById("clearPhotosBtn");
 const downloadAllBtn = document.getElementById("downloadAllBtn");
 const wishBtn = document.getElementById("wishBtn");
 const reviewOpenBtn = document.getElementById("reviewOpenBtn");
+const signOutBtn = document.getElementById("signOutBtn");
+const reviewSignOutBtn = document.getElementById("reviewSignOutBtn");
 
 const curtain = document.getElementById("curtain");
 const gold = document.getElementById("gold");
@@ -768,8 +770,24 @@ function openReviewModal() {
   reviewStatus.classList.remove("err");
   reviewCommentInput.value = "";
   reviewSubmitBtn.disabled = false;
+  if (reviewSignOutBtn) reviewSignOutBtn.hidden = true;
   reviewModal.showModal();
 }
+
+function signOutVisitor() {
+  window.StudioPlayer?.pauseForRoom();
+  localStorage.removeItem(collector.NAME_KEY);
+  localStorage.removeItem("allinone:visitor_id");
+  localStorage.removeItem(NOTE_KEY);
+  if (reviewModal.open) reviewModal.close();
+  if (wishModal.open) wishModal.close();
+  if (envelopeModal.open) envelopeModal.close();
+  heroGreeting.textContent = "Merry Christmas!";
+  openGate();
+}
+
+signOutBtn?.addEventListener("click", signOutVisitor);
+reviewSignOutBtn?.addEventListener("click", signOutVisitor);
 
 reviewOpenBtn.addEventListener("click", openReviewModal);
 wishReviewBtn.addEventListener("click", () => {
@@ -789,6 +807,7 @@ reviewSubmitBtn.addEventListener("click", async () => {
       comment: reviewCommentInput.value.trim()
     });
     reviewStatus.textContent = "Thank you! Your review was saved.";
+    if (reviewSignOutBtn) reviewSignOutBtn.hidden = false;
   } catch (err) {
     reviewStatus.textContent = err.message || "Could not save review.";
     reviewStatus.classList.add("err");
@@ -801,7 +820,10 @@ renderCards();
 collector.subscribe(renderCloud);
 collector.ready().then(renderCloud);
 
-if (getVisitorName()) {
+if (new URLSearchParams(location.search).has("fresh")) {
+  history.replaceState(null, "", location.pathname);
+  signOutVisitor();
+} else if (getVisitorName()) {
   renderGreeting();
   loginGate.hidden = true;
   page.inert = false;
