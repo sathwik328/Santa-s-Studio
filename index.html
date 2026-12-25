@@ -3,113 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>All in One — Santa's Studio</title>
+  <title>Santa's Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
-  <!-- Name & Photo Permission Gate -->
-  <div class="gate-backdrop" id="loginGate" hidden>
-    <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-      <div class="gate-3d-banner" aria-hidden="true">
-        <span class="gate-3d-text">Merry Christmas</span>
+  <div class="wrap" id="page">
+    <header>
+      <span class="brand">Santa's Studio</span>
+      <div class="row">
+        <span class="counter" id="photoCounter"></span>
+        <button class="btn alt" id="changeNameBtn" type="button">Change name</button>
       </div>
-      <div class="gate-pill">Santa's Studio · Christmas Edition</div>
-      <h2 id="gateTitle">Who's stepping in front of the mirror?</h2>
-      <p class="gate-sub">Drop your name so we can sign your Christmas card — or skip straight in, no pressure (we won't tell Santa).</p>
-      <form id="gateForm" class="gate-form">
-        <input id="visitorNameInput" type="text" maxlength="40" placeholder="Your name (optional)..." autocomplete="name" />
-        <label class="gate-perm">
-          <input id="collectPermInput" type="checkbox" checked />
-          <span>Save the photos I take across experiences so I can unwrap &amp; download them at the end</span>
-        </label>
-        <div class="gate-actions">
-          <button type="submit" class="btn-primary">Enter Studio</button>
-          <button type="button" class="btn-ghost" id="gateSkipBtn">Skip &amp; Start</button>
-        </div>
-      </form>
-    </div>
-  </div>
+    </header>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span class="brand-name">All in One</span>
-        <span class="brand-tag">Santa's Studio</span>
-      </div>
-      <div class="header-controls">
-        <span class="photo-counter" id="photoCounter">0 photos collected</span>
-        <button class="btn-ghost btn-sm" id="changeNameBtn" type="button">Change Name</button>
-      </div>
-    </div>
-  </header>
+    <svg class="garland" viewBox="0 0 800 80" aria-hidden="true">
+      <path d="M0 8Q100 62 200 12T400 12T600 12T800 8" />
+      <circle cx="100" cy="48" r="9" fill="#991b1b" />
+      <circle cx="300" cy="48" r="9" fill="#b45309" />
+      <circle cx="500" cy="48" r="9" fill="#991b1b" />
+      <circle cx="700" cy="48" r="9" fill="#b45309" />
+    </svg>
 
-  <main class="container">
     <section class="hero">
-      <div class="hero-badge">Merry Christmas</div>
       <h1 id="heroGreeting">Merry Christmas!</h1>
-      <p id="heroSub">Enjoy Christmas with 8 interactive camera, mirror &amp; canvas experiences. Capture your favorite moments along the way and unwrap them all in your keepsake letter below.</p>
+      <p id="heroSub">Eight rooms to play in. Keep what you love.</p>
     </section>
 
-    <section class="cards-grid" id="cardsGrid" aria-label="Studio Experiences">
-      <!-- Cards rendered by app.js -->
-    </section>
+    <main id="cardsGrid" aria-label="Studio experiences"></main>
 
-    <section class="cloud-section" id="cloudSection">
-      <div class="cloud-head">
+    <section class="moments" id="cloudSection">
+      <div class="moments-head">
         <div>
-          <h2>Your Collected Moments</h2>
-          <p id="cloudStatus">Photos you save inside any experience appear here.</p>
+          <h2>Your collected moments</h2>
+          <p id="cloudStatus"></p>
         </div>
-        <div class="cloud-actions">
-          <label class="perm-toggle">
-            <input type="checkbox" id="cloudPermToggle" />
+        <div class="row">
+          <label class="check">
+            <input type="checkbox" id="cloudPermToggle" checked />
             <span>Collect photos</span>
           </label>
-          <button class="btn-ghost btn-sm" id="clearPhotosBtn" type="button">Clear</button>
-          <button class="btn-primary btn-sm" id="downloadAllBtn" type="button">Download All</button>
+          <button class="btn alt" id="clearPhotosBtn" type="button">Clear</button>
+          <button class="btn" id="downloadAllBtn" type="button">Download all</button>
+          <button class="btn alt" id="wishBtn" type="button" hidden>Send a wish</button>
         </div>
       </div>
-      <div class="cloud-grid" id="cloudGrid"></div>
+      <div class="prints" id="cloudGrid"></div>
     </section>
 
-    <footer class="finale-footer" id="finaleSection">
-      <p class="finale-prompt">Ready to wrap up your visit?</p>
-      <button class="btn-primary btn-lg" id="openLetterBtn" type="button">Before Leaving — Open Your Letter</button>
-    </footer>
-  </main>
-
-  <!-- Animated Envelope & Letter Modal -->
-  <div class="envelope-backdrop" id="envelopeModal" hidden>
-    <div class="envelope-scene">
-      <button class="envelope-close" id="closeEnvelopeBtn" aria-label="Close letter">&times;</button>
-      <div class="envelope" id="envelopeBox">
-        <div class="envelope-flap"></div>
-        <div class="envelope-pocket"></div>
-        <article class="letter-paper" id="letterPaper">
-          <div class="letter-header">
-            <span class="letter-season">Merry Christmas &amp; Happy New Year</span>
-            <h2 id="letterTo">Dear Friend,</h2>
-          </div>
-          <p class="letter-body">
-            Wishing you a warm, bright Merry Christmas and a joyful Happy New Year!
-            Thank you for spending a moment playing with these 7 interactive mirrors and canvases.
-            Here are the moments you captured along the way:
-          </p>
-          <div class="letter-photos" id="letterPhotos"></div>
-          <div class="letter-actions">
-            <button class="btn-primary" id="letterDownloadBtn" type="button">Download All Photos</button>
-            <button class="btn-ghost" id="letterCloseBtn" type="button">Back to Studio</button>
-          </div>
-        </article>
-      </div>
-    </div>
+    <button class="btn" id="openLetterBtn" type="button">Before leaving, open your gift</button>
   </div>
 
-  <script src="shared/collector.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <!-- Blurred Login Gate -->
+  <div id="loginGate" hidden>
+    <form class="panel" id="gateForm" novalidate>
+      <h2>Who's at the door?</h2>
+      <div class="row" id="gateTabs" hidden>
+        <button class="btn" id="tabV" type="button">Visitor</button>
+        <button class="btn alt" id="tabA" type="button" hidden>Admin</button>
+      </div>
+      <div id="visitor" class="gate-fields">
+        <input id="visitorNameInput" type="text" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="name" required />
+        <label class="check">
+          <input type="checkbox" id="collectPermInput" checked />
+          <span>Keep my photos for a surprise at the end. They stay on this device.</span>
+        </label>
+        <div class="row">
+          <button class="btn" id="enterBtn" type="submit">Come inside</button>
+          <button class="btn alt" id="gateSkipBtn" type="button" hidden>Skip</button>
+        </div>
+      </div>
+      <p id="gateErr" role="alert" class="gate-err"></p>
+    </form>
+  </div>
+
+  <!-- Maroon Velvet Curtain & Gold Reveal -->
+  <div id="curtain" aria-hidden="true">
+    <p id="gold"></p>
+  </div>
+
+  <!-- Keepsake Envelope Dialog -->
+  <dialog id="envelopeModal" aria-labelledby="letterTo">
+    <div id="envelopeBox">
+      <div class="eback"></div>
+      <div class="peek"></div>
+      <div class="pocket"></div>
+      <div class="flap"></div>
+      <button class="seal" id="seal" type="button" aria-label="Break the seal to open your letter">SS</button>
+    </div>
+
+    <div id="letterPaper" hidden>
+      <div class="fold">
+        <h2 id="letterTo">Dear Friend,</h2>
+        <p>Merry Christmas and a happy New Year. You made this little studio brighter today.</p>
+      </div>
+      <div class="fold">
+        <div class="prints" id="letterPhotos"></div>
+      </div>
+      <div class="fold">
+        Carry this warmth into the new year.<br />
+        With love, Santa's Studio
+      </div>
+    </div>
+
+    <div class="row letter-actions">
+      <button class="btn" id="letterDownloadBtn" type="button">Download all photos</button>
+      <button class="btn alt" id="letterCloseBtn" type="button">Back to studio</button>
+    </div>
+  </dialog>
+
+  <script src="shared/collector.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
