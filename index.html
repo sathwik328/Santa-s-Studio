@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="wrap" id="page">
@@ -84,37 +84,37 @@
     <p id="gold"></p>
   </div>
 
-  <!-- Keepsake Envelope Dialog -->
-  <dialog id="envelopeModal" aria-labelledby="letterTo">
-    <div id="envelopeBox">
-      <div class="eback"></div>
-      <div class="peek"></div>
-      <div class="pocket"></div>
-      <div class="flap"></div>
-      <button class="seal" id="seal" type="button" aria-label="Break the seal to open your letter">SS</button>
-    </div>
+  <!-- Continuous Envelope & Page-Turning Letter Dialog -->
+  <dialog id="envelopeModal" aria-label="Santa's keepsake letter">
+    <div id="envelopeScene" class="env-scene">
+      <!-- Envelope Shell (slides down & fades only after letter clears it) -->
+      <div id="envelopeBox" class="env-box">
+        <div class="eback"></div>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <button class="seal" id="seal" type="button" aria-label="Break the seal to open your letter">SS</button>
+      </div>
 
-    <div id="letterPaper" hidden>
-      <div class="fold">
-        <h2 id="letterTo">Dear Friend,</h2>
-        <p>Merry Christmas and a happy New Year. You made this little studio brighter today.</p>
-      </div>
-      <div class="fold">
-        <div class="prints" id="letterPhotos"></div>
-      </div>
-      <div class="fold">
-        Carry this warmth into the new year.<br />
-        With love, Santa's Studio
-      </div>
+      <!-- Continuous Letter Sheet (rises from inside envelope & expands into full book) -->
+      <article id="letterPaper" class="letter-sheet" aria-live="polite">
+        <div class="letter-page-stage" id="letterPageStage"></div>
+
+        <nav class="letter-nav" id="letterNav" aria-label="Letter pages">
+          <button class="btn alt btn-sm" id="prevPageBtn" type="button">&larr; Back</button>
+          <div class="page-dots" id="pageDots" role="tablist" aria-label="Page indicators"></div>
+          <button class="btn btn-sm" id="nextPageBtn" type="button">Next &rarr;</button>
+        </nav>
+      </article>
     </div>
 
     <div class="row letter-actions">
-      <button class="btn" id="letterDownloadBtn" type="button">Download all photos</button>
+      <button class="btn alt btn-sm" id="skipEnvelopeBtn" type="button">Skip animation</button>
+      <button class="btn" id="letterDownloadBtn" type="button" hidden>Download all photos</button>
       <button class="btn alt" id="letterCloseBtn" type="button">Back to studio</button>
     </div>
   </dialog>
 
-  <script src="shared/collector.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="shared/collector.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

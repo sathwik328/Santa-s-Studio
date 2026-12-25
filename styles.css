@@ -79,14 +79,24 @@ header {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(20, 83, 45, 0.2);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .btn.alt {
   background: transparent;
   color: var(--pine);
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 13px;
 }
 
 :focus-visible {
@@ -336,7 +346,7 @@ section.moments {
   gap: 14px;
 }
 
-input:not([type="checkbox"]) {
+input:not([type="checkbox"]), textarea {
   font: inherit;
   width: 100%;
   padding: 12px 18px;
@@ -406,51 +416,52 @@ label.check {
   76%, 100% { opacity: 0; background-position: 0; }
 }
 
-/* Keepsake Envelope Dialog */
+/* Continuous Envelope & Page-Turning Letter Dialog */
 dialog {
   border: 0;
-  border-radius: 28px;
-  padding: 20px;
-  width: min(560px, 94vw);
-  max-height: 92vh;
+  padding: 16px;
+  width: min(640px, 96vw);
+  max-height: 94vh;
   margin: auto;
+  background: transparent;
   color: var(--ink);
+  overflow-x: hidden;
 }
 
 dialog[open] {
   display: grid;
   gap: 14px;
-  animation: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  place-items: center;
 }
 
 dialog::backdrop {
-  background: rgba(59, 10, 16, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(45, 8, 13, 0.78);
+  backdrop-filter: blur(8px);
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(40px) scale(0.95); }
-}
-
-#envelopeModal {
-  background: transparent;
-  overflow-x: hidden;
-  padding: 10px;
-}
-
-#letterCloseBtn {
-  background: #fff;
-}
-
-#envelopeBox {
+.env-scene {
   position: relative;
-  height: 230px;
-  width: min(360px, 100%);
-  margin: 150px auto 20px;
-  perspective: 1000px;
+  width: min(580px, 100%);
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+  animation: envFlyIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
 
-#envelopeBox > * {
+@keyframes envFlyIn {
+  from { opacity: 0; transform: translateY(48px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.env-box {
+  position: relative;
+  width: min(360px, 100%);
+  height: 230px;
+  transition: transform 0.7s ease, opacity 0.6s ease;
+}
+
+.env-box > * {
   position: absolute;
 }
 
@@ -460,12 +471,14 @@ dialog::backdrop {
 
 .eback {
   background: #cdb587;
-  border-radius: 6px;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .pocket {
   background: linear-gradient(#f0e0bd, #e5d0a4);
   clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  border-radius: 0 0 10px 10px;
   z-index: 3;
 }
 
@@ -474,22 +487,12 @@ dialog::backdrop {
   clip-path: polygon(0 0, 100% 0, 50% 60%);
   transform-origin: top;
   z-index: 4;
-  transition: transform 0.8s ease, z-index 0s 0.4s;
-}
-
-.peek {
-  left: 20px;
-  right: 20px;
-  top: 14px;
-  height: 200px;
-  background: #fffdf6;
-  z-index: 2;
-  transition: transform 0.9s 0.8s ease;
+  transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.35s;
 }
 
 .seal {
   left: calc(50% - 34px);
-  top: 104px;
+  top: 98px;
   width: 68px;
   height: 68px;
   border-radius: 50%;
@@ -500,50 +503,203 @@ dialog::backdrop {
   z-index: 5;
   cursor: pointer;
   animation: pulse 1.2s 3 alternate;
+  transition: transform 0.25s ease, opacity 0.3s ease;
 }
 
-.open .flap {
+.env-scene.opening .seal {
+  transform: scale(1.25) rotate(-12deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.env-scene.opening .flap {
   transform: rotateX(180deg);
   z-index: 1;
 }
 
-.open .peek {
-  transform: translateY(-150px);
+/* The SAME letter sheet element rises from inside the envelope & grows into the full letter */
+.letter-sheet {
+  position: absolute;
+  width: min(320px, 88%);
+  max-height: 185px;
+  background: #fffdf6;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(10px) scale(0.95);
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.75s cubic-bezier(0.2, 0.85, 0.25, 1),
+    opacity 0.45s ease,
+    width 0.65s ease,
+    max-height 0.65s ease,
+    border-radius 0.5s ease;
 }
 
-.open .seal {
+.env-scene.rising .letter-sheet {
+  opacity: 1;
+  transform: translateY(-110px) scale(1);
+}
+
+.env-scene.expanded .env-box {
+  transform: translateY(120px) scale(0.92);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
 }
 
-.fold {
-  background: #fffdf6;
-  padding: 18px 24px;
-  font: 600 24px/1.35 "Caveat", cursive;
-  transform-origin: top;
-  animation: un 0.8s both;
-  border-bottom: 1px solid var(--line);
+.env-scene.expanded .letter-sheet {
+  position: relative;
+  width: min(580px, 100%);
+  max-height: 76vh;
+  border-radius: 20px;
+  padding: 26px 24px 20px;
+  z-index: 6;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  display: grid;
+  gap: 16px;
+  overflow-y: auto;
 }
 
-.fold:nth-child(2) { animation-delay: 0.5s; }
-.fold:nth-child(3) { animation-delay: 1s; }
+.letter-page-stage {
+  min-height: 260px;
+  display: grid;
+  align-content: start;
+  animation: pageTurn 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 
-#letterTo {
-  font: 600 38px "Caveat", cursive;
+@keyframes pageTurn {
+  from { opacity: 0; transform: perspective(800px) rotateY(-12deg) translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.letter-caveat {
+  font-family: "Caveat", cursive;
+  font-size: clamp(22px, 4.2vw, 27px);
+  line-height: 1.38;
+  color: var(--ink);
+  white-space: pre-line;
+  animation: gentleWrite 0.6s ease both;
+}
+
+@keyframes gentleWrite {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.letter-salutation {
+  font-family: "Caveat", cursive;
+  font-size: clamp(30px, 5vw, 38px);
   color: var(--berry);
+  margin-bottom: 10px;
+}
+
+/* Alternating Photo Pages */
+.photo-spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.photo-spread.swap .spread-photo {
+  order: -1;
+}
+
+.spread-photo img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 8px 22px rgba(74, 42, 16, 0.16);
+}
+
+.spread-room {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pine);
   margin-bottom: 6px;
 }
 
-@keyframes un {
-  from { opacity: 0; transform: perspective(900px) rotateX(-90deg); }
+/* Your Turn Page */
+.your-turn {
+  display: grid;
+  gap: 12px;
+}
+
+.your-turn-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.your-turn-preview {
+  background: #faf5e8;
+  border: 1px dashed #d9bf93;
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-height: 92px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-family: "Caveat", cursive;
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Page Navigation & Dots */
+.letter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.page-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.page-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 0;
+  background: #d6cbb9;
+  cursor: pointer;
+  padding: 0;
+}
+
+.page-dot[aria-selected="true"] {
+  background: var(--berry);
+  transform: scale(1.25);
 }
 
 .letter-actions {
   justify-content: center;
 }
 
-@media (max-width: 520px) {
+#letterCloseBtn, #skipEnvelopeBtn {
+  background: #fff;
+}
+
+@media (max-width: 600px) {
   .card {
     grid-template-columns: 1fr 2.2fr;
   }
@@ -556,6 +712,16 @@ dialog::backdrop {
   .info .btn {
     padding: 8px 16px;
     font-size: 14px;
+  }
+  .photo-spread {
+    display: flex;
+    flex-direction: column;
+  }
+  .photo-spread.swap {
+    flex-direction: column-reverse;
+  }
+  .photo-spread.swap .spread-photo {
+    order: 0;
   }
 }
 

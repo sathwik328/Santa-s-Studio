@@ -65,6 +65,18 @@ const EXPERIENCES = [
   }
 ];
 
+const ROOM_LINES = {
+  "Face Painting": "Wear every colour that feels like you.",
+  "Foggy Glass": "Some wishes are best written where only warmth can reveal them.",
+  "Mistletoe Booth": "Eight little moments, one happy song.",
+  "Split Hearts": "Distance is only half the picture.",
+  "Lipstick Mirror": "Be as bold as your favourite red.",
+  "Paint Splash": "Make a mess. Make it bright.",
+  "Snowman AR": "Even small, cold days can be built into something kind.",
+  "Puzzle Cam": "The pieces find their place. Yours will too."
+};
+
+const NOTE_KEY = "allinone:visitor_note";
 const collector = window.AllInOneCollector;
 const page = document.getElementById("page");
 const grid = document.getElementById("cardsGrid");
@@ -87,17 +99,23 @@ const gold = document.getElementById("gold");
 
 const openLetterBtn = document.getElementById("openLetterBtn");
 const envelopeModal = document.getElementById("envelopeModal");
-const envelopeBox = document.getElementById("envelopeBox");
+const envelopeScene = document.getElementById("envelopeScene");
 const seal = document.getElementById("seal");
 const letterPaper = document.getElementById("letterPaper");
-const letterTo = document.getElementById("letterTo");
-const letterPhotos = document.getElementById("letterPhotos");
+const letterPageStage = document.getElementById("letterPageStage");
+const prevPageBtn = document.getElementById("prevPageBtn");
+const nextPageBtn = document.getElementById("nextPageBtn");
+const pageDots = document.getElementById("pageDots");
+const skipEnvelopeBtn = document.getElementById("skipEnvelopeBtn");
 const letterDownloadBtn = document.getElementById("letterDownloadBtn");
 const letterCloseBtn = document.getElementById("letterCloseBtn");
 
 let armed = false;
 let clearTimer = 0;
-let envelopeTimer = 0;
+let seqTimers = [];
+let pages = [];
+let currentPage = 0;
+let touchStartX = 0;
 
 function getVisitorName() {
   return (localStorage.getItem(collector.NAME_KEY) || "").trim();
@@ -122,8 +140,12 @@ function renderCards() {
   });
 }
 
-function renderPrints(photos) {
-  return photos
+function renderCloud() {
+  const photos = collector.getPhotos();
+  const enabled = collector.isEnabled();
+  cloudPermToggle.checked = enabled;
+  photoCounter.textContent = `${photos.length} saved`;
+  cloudGrid.innerHTML = photos
     .map(
       (p) => `
       <div class="print">
@@ -132,14 +154,6 @@ function renderPrints(photos) {
       </div>`
     )
     .join("");
-}
-
-function renderCloud() {
-  const photos = collector.getPhotos();
-  const enabled = collector.isEnabled();
-  cloudPermToggle.checked = enabled;
-  photoCounter.textContent = `${photos.length} saved`;
-  cloudGrid.innerHTML = renderPrints(photos);
 
   if (photos.length) {
     cloudStatus.textContent = `${photos.length} moment${photos.length === 1 ? "" : "s"} collected.`;
@@ -198,7 +212,7 @@ cloudPermToggle.addEventListener("change", () => {
   renderCloud();
 });
 
-clearPhotosBtn.addEventListener("click", () => {
+clearPhotosBtn.addEventListener("click", async () => {
   if (!armed) {
     armed = true;
     clearPhotosBtn.textContent = "Tap again to clear";
@@ -209,7 +223,7 @@ clearPhotosBtn.addEventListener("click", () => {
     }, 3000);
     return;
   }
-  collector.clearPhotos();
+  await collector.clearPhotos();
   armed = false;
   clearPhotosBtn.textContent = "Clear";
   renderCloud();
@@ -230,36 +244,198 @@ function downloadAll() {
 downloadAllBtn.addEventListener("click", downloadAll);
 letterDownloadBtn.addEventListener("click", downloadAll);
 
+/* ---------- Continuous Envelope & Page-Turning Letter ---------- */
+function buildPages() {
+  const name = getVisitorName() || "Friend";
+  const photos = collector.getPhotos();
+  const list = [];
+
+  // Page 1: Santa's Letter
+  list.push({ type: "santa", name });
+
+  // Photo pages (or kind invite if empty)
+  if (photos.length) {
+    photos.forEach((p, idx) => {
+      list.push({
+        type: "photo",
+        photo: p,
+        swap: idx % 2 === 1,
+        line: ROOM_LINES[p.app] || "A quiet moment worth keeping."
+      });
+    });
+  } else {
+    list.push({ type: "empty" });
+  }
+
+  // Last Page: Your Turn
+  list.push({ type: "your-turn" });
+  return list;
+}
+
+function renderLetterPage(index) {
+  currentPage = Math.max(0, Math.min(index, pages.length - 1));
+  const p = pages[currentPage];
+  letterPageStage.innerHTML = "";
+  // Retrigger page-turn animation
+  letterPageStage.style.animation = "none";
+  void letterPageStage.offsetWidth;
+  letterPageStage.style.animation = "";
+
+  if (p.type === "santa") {
+    const h = document.createElement("h2");
+    h.className = "letter-salutation";
+    h.textContent = `Dear ${p.name},`;
+    const body = document.createElement("p");
+    body.className = "letter-caveat";
+    body.textContent =
+      "Somewhere tonight a kettle is humming, a window is fogging, and someone is very glad you exist.\n" +
+      "May your home stay warm and your people stay close. May you have good health, slow mornings, and laughter that arrives without asking.\n" +
+      "May the work you are doing quietly begin to bloom.\n" +
+      "When the year gets loud, come back to this: you were here, you played, you smiled. That counts.\n" +
+      "Merry Christmas and a gentle New Year.\n" +
+      "With love, Santa";
+    letterPageStage.append(h, body);
+  } else if (p.type === "photo") {
+    const wrap = document.createElement("div");
+    wrap.className = `photo-spread${p.swap ? " swap" : ""}`;
+
+    const textCol = document.createElement("div");
+    textCol.className = "spread-text";
+    const room = document.createElement("div");
+    room.className = "spread-room";
+    room.textContent = p.photo.app;
+    const line = document.createElement("p");
+    line.className = "letter-caveat";
+    line.textContent = p.line;
+    textCol.append(room, line);
+
+    const photoCol = document.createElement("div");
+    photoCol.className = "spread-photo";
+    const img = document.createElement("img");
+    img.src = p.photo.dataUrl;
+    img.alt = `${p.photo.app} memory`;
+    photoCol.appendChild(img);
+
+    wrap.append(textCol, photoCol);
+    letterPageStage.appendChild(wrap);
+  } else if (p.type === "empty") {
+    const msg = document.createElement("p");
+    msg.className = "letter-caveat";
+    msg.textContent =
+      "Your camera roll is still waiting for its first memory.\nStep into any of the eight rooms, take a photo, and it will appear right here inside your letter.";
+    letterPageStage.appendChild(msg);
+  } else if (p.type === "your-turn") {
+    const box = document.createElement("div");
+    box.className = "your-turn";
+
+    const title = document.createElement("h2");
+    title.className = "letter-salutation";
+    title.textContent = "Your turn";
+
+    const ta = document.createElement("textarea");
+    ta.id = "visitorNoteInput";
+    ta.rows = 3;
+    ta.maxLength = 500;
+    ta.placeholder = "Write a note for your future self or someone you love...";
+    ta.value = localStorage.getItem(NOTE_KEY) || "";
+
+    const meta = document.createElement("div");
+    meta.className = "your-turn-meta";
+    const hint = document.createElement("span");
+    hint.textContent = "Live preview on letter paper";
+    const count = document.createElement("span");
+    count.textContent = `${ta.value.length} / 500`;
+    meta.append(hint, count);
+
+    const preview = document.createElement("div");
+    preview.className = "your-turn-preview";
+    preview.textContent = ta.value || "Your words will appear here in handwriting...";
+
+    ta.addEventListener("input", () => {
+      const val = ta.value.slice(0, 500);
+      localStorage.setItem(NOTE_KEY, val);
+      count.textContent = `${val.length} / 500`;
+      preview.textContent = val || "Your words will appear here in handwriting...";
+    });
+
+    box.append(title, ta, meta, preview);
+    letterPageStage.appendChild(box);
+  }
+
+  prevPageBtn.disabled = currentPage === 0;
+  nextPageBtn.disabled = currentPage === pages.length - 1;
+  pageDots.innerHTML = "";
+  pages.forEach((_, idx) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "page-dot";
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", `Page ${idx + 1}`);
+    dot.setAttribute("aria-selected", idx === currentPage ? "true" : "false");
+    dot.addEventListener("click", () => renderLetterPage(idx));
+    pageDots.appendChild(dot);
+  });
+}
+
+function clearSeqTimers() {
+  seqTimers.forEach(clearTimeout);
+  seqTimers = [];
+}
+
+function showExpandedLetter() {
+  clearSeqTimers();
+  envelopeScene.classList.add("opening", "rising", "expanded");
+  skipEnvelopeBtn.hidden = true;
+  letterDownloadBtn.hidden = !collector.getPhotos().length;
+}
+
 openLetterBtn.addEventListener("click", () => {
-  clearTimeout(envelopeTimer);
-  envelopeBox.classList.remove("open");
-  envelopeBox.hidden = false;
-  letterPaper.hidden = true;
+  clearSeqTimers();
+  pages = buildPages();
+  renderLetterPage(0);
+  envelopeScene.classList.remove("opening", "rising", "expanded");
+  skipEnvelopeBtn.hidden = false;
   letterDownloadBtn.hidden = true;
   envelopeModal.showModal();
 });
 
 seal.addEventListener("click", () => {
-  const photos = collector.getPhotos();
-  const name = getVisitorName() || "Friend";
-  envelopeBox.classList.add("open");
-  envelopeTimer = setTimeout(() => {
-    envelopeBox.hidden = true;
-    letterTo.textContent = `Dear ${name},`;
-    letterPhotos.innerHTML = photos.length
-      ? renderPrints(photos)
-      : `<p style="font-size:20px;color:#57534e;">No photos this time, and that's all right.</p>`;
-    letterPaper.hidden = false;
-    letterDownloadBtn.hidden = !photos.length;
-  }, 2100);
+  envelopeScene.classList.add("opening");
+  seqTimers.push(setTimeout(() => envelopeScene.classList.add("rising"), 550));
+  seqTimers.push(setTimeout(showExpandedLetter, 1350));
 });
 
-envelopeModal.addEventListener("close", () => clearTimeout(envelopeTimer));
+skipEnvelopeBtn.addEventListener("click", showExpandedLetter);
+prevPageBtn.addEventListener("click", () => renderLetterPage(currentPage - 1));
+nextPageBtn.addEventListener("click", () => renderLetterPage(currentPage + 1));
+
+envelopeModal.addEventListener("keydown", (e) => {
+  if (!envelopeScene.classList.contains("expanded")) return;
+  if (e.target && e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") renderLetterPage(currentPage + 1);
+  if (e.key === "ArrowLeft") renderLetterPage(currentPage - 1);
+});
+
+letterPaper.addEventListener("touchstart", (e) => {
+  touchStartX = e.changedTouches[0]?.clientX || 0;
+}, { passive: true });
+
+letterPaper.addEventListener("touchend", (e) => {
+  if (!envelopeScene.classList.contains("expanded")) return;
+  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+  if (Math.abs(dx) > 45) {
+    renderLetterPage(currentPage + (dx < 0 ? 1 : -1));
+  }
+}, { passive: true });
+
+envelopeModal.addEventListener("close", clearSeqTimers);
 letterCloseBtn.addEventListener("click", () => envelopeModal.close());
 
 // Boot
 renderCards();
-renderCloud();
+collector.subscribe(renderCloud);
+collector.ready().then(renderCloud);
+
 if (getVisitorName()) {
   renderGreeting();
   loginGate.hidden = true;
@@ -267,4 +443,4 @@ if (getVisitorName()) {
 } else {
   openGate();
 }
-window.addEventListener("focus", renderCloud);
+window.addEventListener("focus", () => collector.refresh().then(renderCloud));
