@@ -1,4 +1,4 @@
-import {
+﻿import {
   FilesetResolver,
   HandLandmarker,
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
@@ -774,7 +774,7 @@ function updateProgressBadge() {
     return;
   }
   const placedCount = puzzle.pieces.filter((p) => p.placed).length;
-  progressText.textContent = `${placedCount} / ${puzzle.pieces.length} piezas colocadas`;
+  progressText.textContent = `${placedCount} / ${puzzle.pieces.length} pieces placed`;
   progressBadge.classList.add("visible");
   progressBadge.classList.toggle("solved", puzzle.solved);
 }
@@ -1019,7 +1019,7 @@ function processResults(result) {
       }
       statusText.textContent = isStripFull()
         ? "tira completa — descarga o reinicia"
-        : "buscando manos…";
+        : "looking for hands…";
       return;
     }
 
@@ -1164,7 +1164,7 @@ function showLoaderError(message) {
 function resetLoaderUI() {
   loadingOverlay.classList.remove("hidden");
   loaderText.style.color = "";
-  loaderText.textContent = "cargando modelo HandLandmarker…";
+  loaderText.textContent = "loading HandLandmarker model…";
   loaderRetry.classList.add("hidden");
   errorBanner.style.display = "none";
 }
