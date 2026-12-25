@@ -3,7 +3,7 @@ import {
   recordRoomVisit,
   submitWish,
   submitReview
-} from "./shared/supabase-client.js?v=16";
+} from "./shared/supabase-client.js?v=18";
 
 const EXPERIENCES = [
   {
