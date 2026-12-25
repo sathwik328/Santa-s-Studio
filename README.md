@@ -13,6 +13,7 @@ A bright, interactive Christmas studio bringing together **7 browser-based camer
 | 05 | **Lipstick Mirror** | Vanity mirror with vintage camera looks, hand-drawn lipstick, and a 2-shot photo strip. |
 | 06 | **Paint Splash** | Twist the color dial with your left hand and fling vibrant paint across your screen with your right. |
 | 07 | **Snowman AR** | Build and decorate an interactive winter snowman right inside your camera feed. |
+| 08 | **Puzzle Cam** | Frame a shot with your hands, scramble it into 9 tiles, and solve the puzzle to print your strip. |
 
 ## Features
 

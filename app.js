@@ -108,6 +108,17 @@ function renderGreeting() {
   letterTo.textContent = `Dear ${name},`;
 }
 
+const TAGS = {
+  "face-painting": "AR Makeup",
+  "foggy-glass": "Breath & Touch",
+  "mistletoe-booth": "Music Strip",
+  "split-hearts": "Two-City Booth",
+  "lipstick-mirror": "Vanity Strip",
+  "paint-splash": "Gesture Paint",
+  "snowman-ar": "Winter AR",
+  "puzzle-cam": "Hand Puzzle"
+};
+
 function renderCards() {
   grid.innerHTML = "";
   EXPERIENCES.forEach((item) => {
@@ -116,7 +127,7 @@ function renderCards() {
     card.innerHTML = `
       <div class="card-preview" style="background: ${item.gradient}">
         <span class="card-index">${item.index}</span>
-        <span class="card-status">Ready</span>
+        <span class="card-status">${TAGS[item.id] || "Studio"}</span>
         <div class="card-preview-art" aria-hidden="true">${item.svg}</div>
       </div>
       <div class="card-body">
