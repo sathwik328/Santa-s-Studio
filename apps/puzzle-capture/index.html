@@ -63,5 +63,36 @@
 </div>
 
 <script type="module" src="./app.js"></script>
+  <div id="howToModal" class="howto-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="howto-card">
+      <h2 id="howToTitle">How to Play Puzzle Cam</h2>
+      <ul>
+        <li><strong>Frame a Shot:</strong> Show both hands to the camera — your index fingers and thumbs form the live capture box.</li>
+        <li><strong>Snap &amp; Scramble:</strong> Pinch thumb + index on both hands to capture the photo and scramble it into 9 puzzle tiles.</li>
+        <li><strong>Solve:</strong> Pinch or drag tiles into the grid. Tiles snap into place automatically when close.</li>
+        <li><strong>Save:</strong> Make a fist to save the completed puzzle to your strip, then click <strong>download strip</strong>.</li>
+      </ul>
+      <button type="button" id="howToClose" class="gallery-action-btn">Got it</button>
+    </div>
+  </div>
+
+  <script src="../../shared/collector.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const actions = document.querySelector(".gallery-actions");
+      if (actions && !document.getElementById("howToBtn")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "howToBtn";
+        btn.className = "gallery-action-btn";
+        btn.textContent = "how to play";
+        actions.prepend(btn);
+        const modal = document.getElementById("howToModal");
+        btn.addEventListener("click", () => modal.classList.remove("hidden"));
+        document.getElementById("howToClose").addEventListener("click", () => modal.classList.add("hidden"));
+        modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+      }
+    });
+  </script>
 </body>
 </html>
