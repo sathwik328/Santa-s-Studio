@@ -109,6 +109,7 @@
   const queueEl = document.getElementById("mpQueue");
 
   let isSeeking = false;
+  let pausedByRoom = false;
   let state = {
     idx: 0,
     muted: false,
@@ -229,6 +230,7 @@
   }
 
   function togglePlay() {
+    pausedByRoom = false;
     if (audio.paused) {
       state.userPaused = false;
       audio.play().catch(() => {});
@@ -321,6 +323,24 @@
       }
     });
   }
+
+  window.StudioPlayer = {
+    pauseForRoom() {
+      if (!audio.paused) {
+        pausedByRoom = true;
+        audio.pause();
+      }
+    },
+    resumeFromRoom() {
+      if (pausedByRoom) {
+        pausedByRoom = false;
+        if (!state.userPaused) {
+          audio.play().catch(() => {});
+        }
+      }
+    },
+    isPlaying: () => !audio.paused && !audio.ended
+  };
 
   loadTrack(state.idx, false);
 })();

@@ -155,6 +155,70 @@ function getVisitorName() {
   return (localStorage.getItem(collector.NAME_KEY) || "").trim();
 }
 
+const roomStage = document.getElementById("roomStage");
+const roomFrame = document.getElementById("roomFrame");
+const roomBackBtn = document.getElementById("roomBackBtn");
+const AUDIO_ROOMS = new Set(["mistletoe-booth", "split-hearts"]);
+
+function openRoom(item) {
+  if (!roomStage || !roomFrame) {
+    location.href = item.url;
+    return;
+  }
+  if (AUDIO_ROOMS.has(item.id)) {
+    window.StudioPlayer?.pauseForRoom();
+  }
+  document.body.classList.add("in-room");
+  roomStage.hidden = false;
+  if (!location.hash.startsWith("#room=" + item.id)) {
+    history.pushState({ roomId: item.id }, "", `#room=${item.id}`);
+  }
+  try {
+    roomFrame.contentWindow.location.replace(item.url);
+  } catch {
+    roomFrame.src = item.url;
+  }
+}
+
+function closeRoom(fromPopState = false) {
+  if (!roomStage || roomStage.hidden) return;
+  document.body.classList.remove("in-room");
+  roomStage.hidden = true;
+  try {
+    roomFrame.contentWindow.location.replace("about:blank");
+  } catch {
+    roomFrame.src = "about:blank";
+  }
+  window.StudioPlayer?.resumeFromRoom();
+  if (collector.refresh) {
+    collector.refresh().then(renderCloud).catch(() => renderCloud());
+  } else {
+    renderCloud();
+  }
+  if (!fromPopState && location.hash.startsWith("#room=")) {
+    history.back();
+  }
+}
+
+roomBackBtn?.addEventListener("click", () => closeRoom(false));
+window.addEventListener("popstate", () => {
+  if (roomStage && !roomStage.hidden && !location.hash.startsWith("#room=")) {
+    closeRoom(true);
+  }
+});
+
+roomFrame?.addEventListener("load", () => {
+  try {
+    const doc = roomFrame.contentDocument;
+    if (!doc || !doc.head) return;
+    const style = doc.createElement("style");
+    style.textContent = `a[href$="index.html"] { display: none !important; }`;
+    doc.head.appendChild(style);
+  } catch {
+    // ignore cross-origin or about:blank
+  }
+});
+
 function renderCards() {
   grid.innerHTML = "";
   EXPERIENCES.forEach((item) => {
@@ -170,13 +234,10 @@ function renderCards() {
         <a class="btn" href="${item.url}">Step inside</a>
       </div>
     `;
-    card.querySelector("a").addEventListener("click", async (e) => {
+    card.querySelector("a").addEventListener("click", (e) => {
       e.preventDefault();
-      await Promise.race([
-        recordRoomVisit(item.title),
-        new Promise((res) => setTimeout(res, 350))
-      ]);
-      location.href = item.url;
+      recordRoomVisit(item.title);
+      openRoom(item);
     });
     grid.appendChild(card);
   });
