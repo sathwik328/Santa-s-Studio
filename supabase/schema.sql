@@ -142,6 +142,7 @@ create policy "admin_delete_wish_photos"
   );
 
 -- 7. EXPLICIT TABLE GRANTS (anon: insert only; authenticated: select & delete)
+grant usage on schema public to anon, authenticated;
 revoke all on public.visitors, public.room_visits, public.wishes, public.wish_photos, public.reviews from anon, authenticated;
 grant insert on public.visitors, public.room_visits, public.wishes, public.wish_photos, public.reviews to anon;
 grant select, delete on public.visitors, public.room_visits, public.wishes, public.wish_photos, public.reviews to authenticated;
