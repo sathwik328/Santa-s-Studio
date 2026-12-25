@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Santa's Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=16" />
+  <style>
+    .admin-wrap { max-width: 980px; margin: auto; padding: 24px 20px 80px; display: grid; gap: 24px; }
+    .admin-card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; display: grid; gap: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+    .stat-box { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+    .stat-val { font: 700 26px/1.1 Fraunces, Georgia, serif; color: var(--berry); margin-top: 6px; }
+    .entry-list { display: grid; gap: 12px; }
+    .entry { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; background: #fffdf9; }
+    .entry-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .entry-meta { font-size: 13px; color: var(--muted); }
+    .wish-imgs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .wish-imgs img { width: 96px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+    .danger-btn { border-color: var(--berry); color: var(--berry); background: transparent; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <header>
+      <div class="row">
+        <a class="btn alt btn-sm" href="./index.html">&larr; Back to studio</a>
+        <span class="brand">Santa's Studio · Admin</span>
+      </div>
+      <div class="row" id="adminHeaderActions" hidden>
+        <button class="btn alt btn-sm danger-btn" id="prune30Btn" type="button">Delete older than 30 days</button>
+        <button class="btn alt btn-sm" id="signOutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <section id="adminLoginCard" class="admin-card" style="max-width:440px;margin:40px auto;width:100%;">
+      <h2>Admin sign in</h2>
+      <form id="adminLoginForm" class="gate-fields">
+        <input id="adminEmail" type="email" placeholder="Admin email" required autocomplete="email" />
+        <input id="adminPassword" type="password" placeholder="Password" required autocomplete="current-password" />
+        <button class="btn" type="submit" id="adminLoginBtn">Sign in</button>
+      </form>
+      <p id="adminAuthStatus" class="dialog-status" role="status"></p>
+    </section>
+
+    <main id="adminDashboard" hidden class="entry-list" style="gap:24px;">
+      <section class="stats-grid">
+        <div class="stat-box"><div>Total visitors</div><div class="stat-val" id="statVisitors">0</div></div>
+        <div class="stat-box"><div>Today's visitors</div><div class="stat-val" id="statToday">0</div></div>
+        <div class="stat-box"><div>Most used room</div><div class="stat-val" id="statTopRoom" style="font-size:20px;">—</div></div>
+        <div class="stat-box"><div>Average rating</div><div class="stat-val" id="statAvgRating">—</div></div>
+      </section>
+
+      <section class="admin-card">
+        <h2>Wishes &amp; Photos</h2>
+        <div id="wishesList" class="entry-list"></div>
+      </section>
+
+      <section class="admin-card">
+        <h2>Visitors &amp; Rooms</h2>
+        <div id="visitorsList" class="entry-list"></div>
+      </section>
+
+      <section class="admin-card">
+        <h2>Reviews &amp; Favourite Rooms</h2>
+        <p id="favRoomCounts" class="entry-meta"></p>
+        <div id="reviewsList" class="entry-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="admin.js?v=16"></script>
+</body>
+</html>

@@ -731,3 +731,106 @@ dialog::backdrop {
     transition: none !important;
   }
 }
+
+/* Parts 4-5: Send Wish, Review & Studio Dialogs */
+.studio-dialog {
+  background: #fff;
+  border-radius: 26px;
+  padding: 26px;
+  width: min(520px, 94vw);
+  box-shadow: 0 24px 60px rgba(28, 25, 23, 0.28);
+}
+
+.studio-dialog[open] {
+  display: grid;
+  gap: 14px;
+  place-items: stretch;
+}
+
+.dialog-sub {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.dialog-status {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--pine);
+  min-height: 20px;
+}
+
+.dialog-status.err {
+  color: var(--berry);
+}
+
+.wish-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.wish-thumb {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.wish-thumb img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+}
+
+.wish-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(28, 25, 23, 0.78);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.star-row {
+  display: flex;
+  gap: 8px;
+}
+
+.star-btn {
+  font-size: 28px;
+  background: transparent;
+  border: 0;
+  color: #d6cbb9;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.star-btn.on {
+  color: var(--gold);
+  transform: scale(1.08);
+}
+
+.field-label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+select {
+  font: inherit;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #cbbfa9;
+  background: #fff;
+}
