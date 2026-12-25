@@ -20,6 +20,15 @@
       </svg>`
     );
 
+  const SVG_PLAY =
+    `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>`;
+  const SVG_PAUSE =
+    `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`;
+  const SVG_VOL_ON =
+    `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const SVG_VOL_OFF =
+    `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
   const TRACKS = [
     {
       title: "Last Christmas",
@@ -76,7 +85,7 @@
   if (!playerEl) return;
 
   const audio = new Audio();
-  audio.preload = "metadata";
+  audio.preload = "auto";
 
   const miniArt = document.getElementById("mpMiniArt");
   const miniTitle = document.getElementById("mpMiniTitle");
@@ -84,7 +93,6 @@
   const miniPrevBtn = document.getElementById("mpMiniPrev");
   const miniPlayBtn = document.getElementById("mpMiniPlay");
   const miniNextBtn = document.getElementById("mpMiniNext");
-  const miniMuteBtn = document.getElementById("mpMiniMute");
   const expandBtn = document.getElementById("mpExpandBtn");
   const collapseBtn = document.getElementById("mpCollapseBtn");
 
@@ -98,12 +106,11 @@
   const playBtn = document.getElementById("mpPlay");
   const nextBtn = document.getElementById("mpNext");
   const muteBtn = document.getElementById("mpMute");
-  const volBar = document.getElementById("mpVol");
   const queueEl = document.getElementById("mpQueue");
 
+  let isSeeking = false;
   let state = {
     idx: 0,
-    volume: 0.65,
     muted: false,
     userPaused: false
   };
@@ -112,9 +119,6 @@
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
     if (typeof saved.idx === "number" && saved.idx >= 0 && saved.idx < TRACKS.length) {
       state.idx = saved.idx;
-    }
-    if (typeof saved.volume === "number") {
-      state.volume = Math.min(1, Math.max(0, saved.volume));
     }
     if (typeof saved.muted === "boolean") {
       state.muted = saved.muted;
@@ -127,7 +131,6 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         idx: state.idx,
-        volume: state.volume,
         muted: state.muted
       }));
     } catch {
@@ -142,14 +145,10 @@
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  function playIcon(playing) {
-    return playing ? "❚❚" : "▶";
-  }
-
-  function muteIcon(muted, vol) {
-    if (muted || vol === 0) return "🔇";
-    if (vol < 0.45) return "🔉";
-    return "🔊";
+  function setSeekVisual(pct) {
+    const clamped = Math.min(100, Math.max(0, pct));
+    seekBar.value = String(clamped);
+    seekBar.style.setProperty("--mp-pct", `${clamped}%`);
   }
 
   function renderQueue() {
@@ -200,28 +199,25 @@
     fullTitle.textContent = t.title;
     fullArtist.textContent = t.artist;
 
-    miniPlayBtn.textContent = playIcon(playing);
+    const pSvg = playing ? SVG_PAUSE : SVG_PLAY;
+    miniPlayBtn.innerHTML = pSvg;
     miniPlayBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-    playBtn.textContent = playIcon(playing);
+    playBtn.innerHTML = pSvg;
     playBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
 
-    const mIcon = muteIcon(audio.muted, audio.volume);
-    miniMuteBtn.textContent = mIcon;
-    muteBtn.textContent = mIcon;
-    miniMuteBtn.setAttribute("aria-label", audio.muted ? "Unmute music" : "Mute music");
+    muteBtn.innerHTML = audio.muted ? SVG_VOL_OFF : SVG_VOL_ON;
     muteBtn.setAttribute("aria-label", audio.muted ? "Unmute music" : "Mute music");
 
-    volBar.value = String(Math.round((audio.muted ? 0 : audio.volume) * 100));
     renderQueue();
   }
 
   function loadTrack(idx, autoplay = false) {
     state.idx = ((idx % TRACKS.length) + TRACKS.length) % TRACKS.length;
     const t = TRACKS[state.idx];
+    isSeeking = false;
     audio.src = t.src;
-    audio.volume = state.volume;
     audio.muted = state.muted;
-    seekBar.value = "0";
+    setSeekVisual(0);
     curTimeEl.textContent = "0:00";
     durTimeEl.textContent = "0:00";
     saveState();
@@ -272,35 +268,38 @@
   });
   nextBtn.addEventListener("click", () => loadTrack(state.idx + 1, true));
 
-  miniMuteBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleMute();
-  });
   muteBtn.addEventListener("click", toggleMute);
 
   expandBtn.addEventListener("click", () => setExpanded(true));
   collapseBtn.addEventListener("click", () => setExpanded(false));
   document.getElementById("mpMiniInfo")?.addEventListener("click", () => setExpanded(true));
 
-  seekBar.addEventListener("input", () => {
+  function commitSeek() {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
     }
-  });
+    isSeeking = false;
+  }
 
-  volBar.addEventListener("input", () => {
-    const v = Number(volBar.value) / 100;
-    state.volume = v;
-    state.muted = v === 0;
-    audio.volume = v;
-    audio.muted = state.muted;
-    saveState();
-    syncUI();
+  seekBar.addEventListener("pointerdown", () => { isSeeking = true; });
+  seekBar.addEventListener("touchstart", () => { isSeeking = true; }, { passive: true });
+  seekBar.addEventListener("input", () => {
+    isSeeking = true;
+    const pct = Number(seekBar.value);
+    setSeekVisual(pct);
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      curTimeEl.textContent = fmtTime((pct / 100) * audio.duration);
+    }
   });
+  seekBar.addEventListener("change", commitSeek);
+  seekBar.addEventListener("pointerup", commitSeek);
+  seekBar.addEventListener("touchend", commitSeek);
 
   audio.addEventListener("timeupdate", () => {
+    if (isSeeking) return;
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      seekBar.value = String((audio.currentTime / audio.duration) * 100);
+      const pct = (audio.currentTime / audio.duration) * 100;
+      setSeekVisual(pct);
       curTimeEl.textContent = fmtTime(audio.currentTime);
       durTimeEl.textContent = fmtTime(audio.duration);
     }
@@ -314,7 +313,6 @@
   audio.addEventListener("pause", syncUI);
   audio.addEventListener("ended", () => loadTrack(state.idx + 1, true));
 
-  // Start softly when visitor clicks "Come inside" on the welcome gate
   const gateForm = document.getElementById("gateForm");
   if (gateForm) {
     gateForm.addEventListener("submit", () => {

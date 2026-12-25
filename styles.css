@@ -991,6 +991,12 @@ select {
   justify-content: space-between;
 }
 
+.mp-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .mp-badge {
   font-size: 11px;
   font-weight: 700;
@@ -1010,8 +1016,8 @@ select {
 }
 
 .mp-full-art {
-  width: 156px;
-  height: 156px;
+  width: 152px;
+  height: 152px;
   border-radius: 18px;
   object-fit: cover;
   box-shadow: 0 14px 30px rgba(28, 25, 23, 0.22);
@@ -1030,14 +1036,44 @@ select {
 
 .mp-progress {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
-.mp-progress input[type="range"],
-.mp-vol-row input[type="range"] {
+.mp-progress input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  accent-color: var(--berry);
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--berry) 0%,
+    var(--berry) var(--mp-pct, 0%),
+    rgba(28, 25, 23, 0.14) var(--mp-pct, 0%),
+    rgba(28, 25, 23, 0.14) 100%
+  );
+  outline: none;
   cursor: pointer;
+}
+
+.mp-progress input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--berry);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
+}
+
+.mp-progress input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--berry);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.25);
 }
 
 .mp-times {
@@ -1051,13 +1087,12 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .mp-icon-btn.mp-lg {
   width: 38px;
   height: 38px;
-  font-size: 17px;
 }
 
 .mp-play-main {
@@ -1067,17 +1102,10 @@ select {
   border: 0;
   background: var(--berry);
   color: #fff;
-  font-size: 18px;
   cursor: pointer;
   display: grid;
   place-items: center;
   box-shadow: 0 8px 20px rgba(153, 27, 27, 0.28);
-}
-
-.mp-vol-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .mp-queue {

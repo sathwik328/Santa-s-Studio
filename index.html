@@ -158,7 +158,7 @@
     </div>
   </dialog>
 
-  <!-- Curated Christmas Music Player (Spotify / Apple Music Mini-Player) -->
+  <!-- Curated Christmas Music Player (Minimalist Spotify / Apple Music Mini-Player) -->
   <aside id="musicPlayer" class="music-player" aria-label="Christmas music player">
     <div class="mp-mini">
       <button type="button" class="mp-mini-info" id="mpMiniInfo" aria-label="Expand music player">
@@ -169,18 +169,28 @@
         </span>
       </button>
       <div class="mp-mini-ctrls">
-        <button type="button" class="mp-icon-btn" id="mpMiniPrev" aria-label="Previous song">⏮</button>
-        <button type="button" class="mp-play-pill" id="mpMiniPlay" aria-label="Play music">▶</button>
-        <button type="button" class="mp-icon-btn" id="mpMiniNext" aria-label="Next song">⏭</button>
-        <button type="button" class="mp-icon-btn" id="mpMiniMute" aria-label="Mute music">🔊</button>
-        <button type="button" class="mp-icon-btn" id="mpExpandBtn" aria-label="Open player" aria-expanded="false">⌃</button>
+        <button type="button" class="mp-icon-btn" id="mpMiniPrev" aria-label="Previous song">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button type="button" class="mp-play-pill" id="mpMiniPlay" aria-label="Play music"></button>
+        <button type="button" class="mp-icon-btn" id="mpMiniNext" aria-label="Next song">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+        <button type="button" class="mp-icon-btn" id="mpExpandBtn" aria-label="Open player" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
       </div>
     </div>
 
     <div class="mp-full">
       <div class="mp-full-head">
         <span class="mp-badge">Studio Radio</span>
-        <button type="button" class="mp-icon-btn" id="mpCollapseBtn" aria-label="Minimize player">⌄</button>
+        <div class="mp-head-actions">
+          <button type="button" class="mp-icon-btn" id="mpMute" aria-label="Mute music"></button>
+          <button type="button" class="mp-icon-btn" id="mpCollapseBtn" aria-label="Minimize player">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="mp-cover-wrap">
@@ -192,7 +202,7 @@
       </div>
 
       <div class="mp-progress">
-        <input id="mpSeek" type="range" min="0" max="100" value="0" aria-label="Song progress" />
+        <input id="mpSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Song progress" />
         <div class="mp-times">
           <span id="mpCurTime">0:00</span>
           <span id="mpDurTime">0:00</span>
@@ -200,14 +210,13 @@
       </div>
 
       <div class="mp-main-ctrls">
-        <button type="button" class="mp-icon-btn mp-lg" id="mpPrev" aria-label="Previous song">⏮</button>
-        <button type="button" class="mp-play-main" id="mpPlay" aria-label="Play music">▶</button>
-        <button type="button" class="mp-icon-btn mp-lg" id="mpNext" aria-label="Next song">⏭</button>
-      </div>
-
-      <div class="mp-vol-row">
-        <button type="button" class="mp-icon-btn" id="mpMute" aria-label="Mute music">🔊</button>
-        <input id="mpVol" type="range" min="0" max="100" value="65" aria-label="Volume" />
+        <button type="button" class="mp-icon-btn mp-lg" id="mpPrev" aria-label="Previous song">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button type="button" class="mp-play-main" id="mpPlay" aria-label="Play music"></button>
+        <button type="button" class="mp-icon-btn mp-lg" id="mpNext" aria-label="Next song">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
       </div>
 
       <div class="mp-queue" id="mpQueue" aria-label="Curated playlist"></div>
