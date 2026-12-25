@@ -1281,9 +1281,9 @@ body.in-room .music-player {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    bottom: max(12px, env(safe-area-inset-bottom));
+    bottom: calc(72px + env(safe-area-inset-bottom));
     width: min(420px, calc(100vw - 24px));
-    max-height: 76dvh;
+    max-height: 68dvh;
     padding: 14px;
     z-index: 60;
   }
