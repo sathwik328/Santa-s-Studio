@@ -57,6 +57,15 @@
     <button class="btn" id="openLetterBtn" type="button">Before leaving, open your gift</button>
   </div>
 
+  <!-- Embedded Studio Room Stage (keeps Studio Radio alive across rooms) -->
+  <div id="roomStage" class="room-stage" hidden>
+    <button type="button" id="roomBackBtn" class="room-back-btn" aria-label="Back to Santa's Studio">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      <span>Back to Studio</span>
+    </button>
+    <iframe id="roomFrame" title="Santa's Studio Experience" allow="camera *; microphone *; autoplay *"></iframe>
+  </div>
+
   <!-- Blurred Login Gate -->
   <div id="loginGate" hidden>
     <form class="panel" id="gateForm" novalidate>
