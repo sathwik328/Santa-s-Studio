@@ -158,7 +158,64 @@
     </div>
   </dialog>
 
+  <!-- Curated Christmas Music Player (Spotify / Apple Music Mini-Player) -->
+  <aside id="musicPlayer" class="music-player" aria-label="Christmas music player">
+    <div class="mp-mini">
+      <button type="button" class="mp-mini-info" id="mpMiniInfo" aria-label="Expand music player">
+        <img id="mpMiniArt" class="mp-mini-art" src="" alt="" />
+        <span class="mp-mini-text">
+          <strong id="mpMiniTitle">Last Christmas</strong>
+          <small id="mpMiniArtist">Wham!</small>
+        </span>
+      </button>
+      <div class="mp-mini-ctrls">
+        <button type="button" class="mp-icon-btn" id="mpMiniPrev" aria-label="Previous song">⏮</button>
+        <button type="button" class="mp-play-pill" id="mpMiniPlay" aria-label="Play music">▶</button>
+        <button type="button" class="mp-icon-btn" id="mpMiniNext" aria-label="Next song">⏭</button>
+        <button type="button" class="mp-icon-btn" id="mpMiniMute" aria-label="Mute music">🔊</button>
+        <button type="button" class="mp-icon-btn" id="mpExpandBtn" aria-label="Open player" aria-expanded="false">⌃</button>
+      </div>
+    </div>
+
+    <div class="mp-full">
+      <div class="mp-full-head">
+        <span class="mp-badge">Studio Radio</span>
+        <button type="button" class="mp-icon-btn" id="mpCollapseBtn" aria-label="Minimize player">⌄</button>
+      </div>
+
+      <div class="mp-cover-wrap">
+        <img id="mpFullArt" class="mp-full-art" src="" alt="" />
+        <div class="mp-track-meta">
+          <h3 id="mpFullTitle">Last Christmas</h3>
+          <p id="mpFullArtist">Wham!</p>
+        </div>
+      </div>
+
+      <div class="mp-progress">
+        <input id="mpSeek" type="range" min="0" max="100" value="0" aria-label="Song progress" />
+        <div class="mp-times">
+          <span id="mpCurTime">0:00</span>
+          <span id="mpDurTime">0:00</span>
+        </div>
+      </div>
+
+      <div class="mp-main-ctrls">
+        <button type="button" class="mp-icon-btn mp-lg" id="mpPrev" aria-label="Previous song">⏮</button>
+        <button type="button" class="mp-play-main" id="mpPlay" aria-label="Play music">▶</button>
+        <button type="button" class="mp-icon-btn mp-lg" id="mpNext" aria-label="Next song">⏭</button>
+      </div>
+
+      <div class="mp-vol-row">
+        <button type="button" class="mp-icon-btn" id="mpMute" aria-label="Mute music">🔊</button>
+        <input id="mpVol" type="range" min="0" max="100" value="65" aria-label="Volume" />
+      </div>
+
+      <div class="mp-queue" id="mpQueue" aria-label="Curated playlist"></div>
+    </div>
+  </aside>
+
   <script src="shared/collector.js?v=16"></script>
   <script type="module" src="app.js?v=16"></script>
+  <script src="shared/player.js?v=1"></script>
 </body>
 </html>
