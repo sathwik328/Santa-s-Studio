@@ -120,6 +120,7 @@ const downloadLetterBtn = document.getElementById("downloadLetterBtn");
 const shareLetterBtn = document.getElementById("shareLetterBtn");
 const letterDownloadBtn = document.getElementById("letterDownloadBtn");
 const sendToStudioBtn = document.getElementById("sendToStudioBtn");
+const letterReviewBtn = document.getElementById("letterReviewBtn");
 const letterCloseBtn = document.getElementById("letterCloseBtn");
 
 // Wish modal
@@ -370,7 +371,7 @@ function renderLetterPage(index) {
 
     const ta = document.createElement("textarea");
     ta.id = "visitorNoteInput";
-    ta.rows = 3;
+    ta.rows = 2;
     ta.maxLength = 500;
     ta.placeholder = "Write a note for your future self or someone you love...";
     ta.value = localStorage.getItem(NOTE_KEY) || "";
@@ -399,7 +400,9 @@ function renderLetterPage(index) {
   }
 
   prevPageBtn.disabled = currentPage === 0;
-  nextPageBtn.disabled = currentPage === pages.length - 1;
+  const isLast = currentPage === pages.length - 1;
+  nextPageBtn.disabled = false;
+  nextPageBtn.textContent = isLast ? "Send wish \u2192" : "Next \u2192";
   pageDots.innerHTML = "";
   pages.forEach((_, idx) => {
     const dot = document.createElement("button");
@@ -425,6 +428,7 @@ function showExpandedLetter() {
   downloadLetterBtn.hidden = false;
   shareLetterBtn.hidden = false;
   sendToStudioBtn.hidden = false;
+  letterReviewBtn.hidden = false;
   letterDownloadBtn.hidden = !collector.getPhotos().length;
 }
 
@@ -437,6 +441,7 @@ openLetterBtn.addEventListener("click", () => {
   downloadLetterBtn.hidden = true;
   shareLetterBtn.hidden = true;
   sendToStudioBtn.hidden = true;
+  letterReviewBtn.hidden = true;
   letterDownloadBtn.hidden = true;
   envelopeModal.showModal();
 });
@@ -449,7 +454,14 @@ seal.addEventListener("click", () => {
 
 skipEnvelopeBtn.addEventListener("click", showExpandedLetter);
 prevPageBtn.addEventListener("click", () => renderLetterPage(currentPage - 1));
-nextPageBtn.addEventListener("click", () => renderLetterPage(currentPage + 1));
+nextPageBtn.addEventListener("click", () => {
+  if (currentPage >= pages.length - 1) {
+    envelopeModal.close();
+    openWishModal();
+  } else {
+    renderLetterPage(currentPage + 1);
+  }
+});
 
 envelopeModal.addEventListener("keydown", (e) => {
   if (!envelopeScene.classList.contains("expanded")) return;
@@ -631,6 +643,10 @@ wishBtn.addEventListener("click", openWishModal);
 sendToStudioBtn.addEventListener("click", () => {
   envelopeModal.close();
   openWishModal();
+});
+letterReviewBtn.addEventListener("click", () => {
+  envelopeModal.close();
+  openReviewModal();
 });
 wishCloseBtn.addEventListener("click", () => wishModal.close());
 
