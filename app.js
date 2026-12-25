@@ -61,6 +61,15 @@ const EXPERIENCES = [
     svg: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="42" r="14" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><circle cx="32" cy="22" r="10" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><path d="M32 22l7 2-7 2z" fill="#f97316"/><circle cx="29" cy="19" r="1.5" fill="#1e293b"/><circle cx="35" cy="19" r="1.5" fill="#1e293b"/></svg>`,
     gradient: "linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%)",
     url: "./apps/snowman-reality/index.html?content=Snowman"
+  },
+  {
+    id: "puzzle-cam",
+    index: "08",
+    title: "Puzzle Cam",
+    oneliner: "Frame a shot with your hands, scramble it into 9 tiles, and solve the puzzle to print your strip.",
+    svg: `<svg viewBox="0 0 64 64" fill="none"><rect x="12" y="12" width="40" height="40" rx="8" fill="#fff" stroke="#d97706" stroke-width="2.5"/><line x1="25" y1="12" x2="25" y2="52" stroke="#f59e0b" stroke-width="2"/><line x1="39" y1="12" x2="39" y2="52" stroke="#f59e0b" stroke-width="2"/><line x1="12" y1="25" x2="52" y2="25" stroke="#f59e0b" stroke-width="2"/><line x1="12" y1="39" x2="52" y2="39" stroke="#f59e0b" stroke-width="2"/></svg>`,
+    gradient: "linear-gradient(135deg, #fef3c7 0%, #ffedd5 100%)",
+    url: "./apps/puzzle-capture/index.html"
   }
 ];
 
